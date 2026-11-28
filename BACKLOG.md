@@ -75,29 +75,6 @@ Two ways, to be chosen:
   wake hook and MCP. 1.109 adds more MCP fixes, a chat page and
   `LITELLM_OFFLINE_MODE`, with five action items. 1.110 is not worth it yet.
 
-### F-W-3 · reach the AI server's models through its own proxy, with a key
-
-`testing` `medium` `filed 2026-11-28`
-
-Whoopy calls Ollama on its port directly, while Speaches already goes through
-the AI server's proxy with that proxy's model token. One way in, with a token,
-lets the AI server close Ollama's and Speaches' ports to the network.
-
-**Live since 2026-11-28.** 0.6.0~ynh1 points at the proxy with its key; the
-four database models on the AI server (`vision-gemma4-12b-mt-caption`,
-`-labels`, `docs-ocr`, `docs-embed`, the last as `openai/` on `/v1`) moved
-with it, options kept; the AI server closed 11434 to this host. Passed: the
-key absent from every YunoHost log; `/v1/models` sorted; a streamed chat
-arrives in pieces; embeddings; `whoopy-status` and `whoopy-models` through
-the proxy; one call to each moved model.
-
-Also passed 2026-11-28: the wake playtest through the proxy, 0 failures
-(T-P-4, T-W-1 with keep_alive 3m unloading in 179 s, T-W-2). The page's
-keep_alive does not reach embedders through `v1/embeddings` (they keep
-Ollama's 5 min); the hook and docs say so.
-
-**Still owed:** a caption made by PhotoPrism itself.
-
 ## Tests
 
 ### T-P-5 · the status page through the portal
@@ -172,6 +149,7 @@ the result is to the house rules.
 
 ## Closed
 
+- `F-W-3` done 2026-11-28 · Whoopy reaches Ollama through the AI server's proxy with its model token (0.6.0~ynh1): the address carries the proxy's prefix, the key is a panel setting, embeddings go through `v1/embeddings`; the four database models on the AI server moved with it and 11434 is closed to this host. Passed: the key in no YunoHost log, `/v1/models` sorted, streamed chat, embeddings, the MCP status and models tools, the wake playtest (T-W-1, T-W-2, T-P-4), and a PhotoPrism caption (`vision run --force -s openai` on one photo, 26 s, the same text as before by its fixed seed). The page's keep_alive does not reach embedders
 - `T-W-1` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the AI server's proxy with its key: chat 200 in 16 s from asleep, 1 resume, keep_alive 3m unloading the model in 179 s, asleep again after 123 s
 - `T-W-2` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the proxy: 503 in 21 s with "Ollama did not answer within 20 s", then 503 in 0 s with "a wake failed less than 15 s ago"; the settings and open servers restored
 - `T-P-4` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the proxy: status asleep, the page's Wake `ok` in 11 s, status awake with "answered after 10 s", asleep again after 133 s
