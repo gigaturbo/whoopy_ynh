@@ -44,6 +44,15 @@ set__ui_password() {
     set -o xtrace
 }
 
+# Never shown, kept only when a new one is typed.
+set__ollama_key() {
+    set +o xtrace
+    if [ -n "${ollama_key:-}" ]; then
+        ynh_app_setting_set --key=ollama_key --value="$ollama_key"
+    fi
+    set -o xtrace
+}
+
 #=================================================
 # APPLY
 #=================================================
@@ -60,6 +69,7 @@ ynh_app_config_apply() {
     env_login=$(ynh_app_setting_get --key=env_login)
     set +o xtrace
     ui_password=$(ynh_app_setting_get --key=ui_password)
+    ollama_key=$(ynh_app_setting_get --key=ollama_key)
     set -o xtrace
 
     whoopy_configure
@@ -80,6 +90,7 @@ run__new_master_key() {
     whoopy_mcp=$(ynh_app_setting_get --key=whoopy_mcp)
     set +o xtrace
     ui_password=$(ynh_app_setting_get --key=ui_password)
+    ollama_key=$(ynh_app_setting_get --key=ollama_key)
     master_key="sk-$(ynh_string_random --length=48)"
     ynh_app_setting_set --key=master_key --value="$master_key"
     set -o xtrace
