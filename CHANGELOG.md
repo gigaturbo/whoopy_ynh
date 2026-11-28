@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0~ynh1 (2026-11-28)
+
+- [x] **FEAT** Whoopy reaches the AI server through its proxy: the address may carry the proxy's prefix, and a new panel setting holds the proxy's key
+- [x] **PKG** embedding models go through Ollama's OpenAI route, which takes the key
+
 ## 0.5.0~ynh2 (2026-11-27)
 
 - [x] **FIX** a model request can no longer run an MCP server's tools: MCP is reached at `/mcp/<name>` only, where the LAN rule applies
