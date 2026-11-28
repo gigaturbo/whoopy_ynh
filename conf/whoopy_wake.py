@@ -9,8 +9,9 @@ on the status page) and the timers.
 
 From the service environment:
 
-    WHOOPY_OLLAMA_URL       scheme://host:port of Ollama, no path; its host is
-                            the AI server
+    WHOOPY_OLLAMA_URL       Ollama's address, or the AI server's proxy's prefix
+                            in front of it; its host is the AI server
+    WHOOPY_OLLAMA_KEY       the proxy's key, sent as Bearer ("none": no key)
     WHOOPY_SOCKET           the daemon's socket (default /run/whoopy/wake.sock)
 
 Two entry points, because LiteLLM has two request paths:
@@ -40,7 +41,9 @@ It also empties LiteLLM's static Ollama model list: while the machine sleeps,
 /api/tags fails and /v1/models would list that instead ("ollama/llama2").
 And it sorts the listing of the two wildcards: an Ollama model with the
 "embedding" capability is listed under ollama-embed/ only, any other under
-ollama/ only. Calls are not filtered.
+ollama/ only. Calls are not filtered. The ollama-embed/ list is built here
+from /api/tags: that route goes through Ollama's OpenAI routes, and LiteLLM's
+OpenAI listing drops the address's path, so it would ask the proxy's root.
 """
 
 import logging
@@ -57,6 +60,8 @@ from litellm.proxy.auth import model_checks
 from litellm.responses.mcp.litellm_proxy_mcp_handler import LiteLLM_Proxy_MCP_Handler
 
 OLLAMA_URL = os.environ.get("WHOOPY_OLLAMA_URL", "").rstrip("/")
+_key = os.environ.get("WHOOPY_OLLAMA_KEY", "")
+OLLAMA_HEADERS = {"Authorization": f"Bearer {_key}"} if _key not in ("", "none") else {}
 AI_HOST = urlsplit(OLLAMA_URL).hostname
 SOCKET = os.environ.get("WHOOPY_SOCKET", "/run/whoopy/wake.sock")
 # Past the daemon's longest timeout (MAX_TIMEOUT_S in its settings.rs), so its
@@ -76,12 +81,25 @@ log = logging.getLogger("whoopy_wake")
 # OllamaModelInfo.get_models): a model this machine may not have.
 litellm.models_by_provider["ollama"] = []
 
-# Whether a wildcard of config.yaml lists embedding models, by the provider it
-# routes through: ollama_chat for ollama/*, ollama for ollama-embed/*.
-LISTS_EMBEDDERS = {"ollama_chat": False, "ollama": True}
-# The embedding models last seen per Ollama URL, for when /api/tags fails.
-_embedders: dict[str, frozenset[str]] = {}
+# The api_base of config.yaml's ollama-embed/* route. Matched exactly: other
+# openai/ models on the AI server's host, such as froaky-speaches/*, keep
+# LiteLLM's own listing.
+EMBED_BASE = f"{OLLAMA_URL}/v1"
+# The embedding models last seen, as ollama/<name>, for when /api/tags fails.
+_embedders: frozenset[str] | None = None
 _get_provider_models = model_checks.get_provider_models
+
+
+def _fetch_embedders():
+    global _embedders
+    try:
+        tags = httpx.get(f"{OLLAMA_URL}/api/tags", headers=OLLAMA_HEADERS, timeout=5).json()["models"]
+        _embedders = frozenset(
+            f"ollama/{m['name']}" for m in tags if "embedding" in (m.get("capabilities") or ())
+        )
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        pass
+    return _embedders
 
 
 def _provider_models(provider, litellm_params=None):
@@ -89,23 +107,21 @@ def _provider_models(provider, litellm_params=None):
 
     Replaces model_checks.get_provider_models (LiteLLM 1.106.6), which
     get_known_models_from_wildcard looks up at each call. LiteLLM's own list
-    holds names, without the capabilities: those come from /api/tags here."""
-    models = _get_provider_models(provider, litellm_params)
-    lists_embedders = LISTS_EMBEDDERS.get(provider)
+    holds names, without the capabilities: those come from /api/tags here.
+    The ollama/<name> names it returns for ollama-embed/* are renamed by
+    LiteLLM, which swaps a known provider prefix for the route's."""
     base = (getattr(litellm_params, "api_base", None) or "").rstrip("/")
-    if not models or lists_embedders is None or not AI_HOST or urlsplit(base).hostname != AI_HOST:
+    if not OLLAMA_URL:
+        return _get_provider_models(provider, litellm_params)
+    if provider == "openai" and base == EMBED_BASE:
+        return sorted(_fetch_embedders() or ())
+    models = _get_provider_models(provider, litellm_params)
+    if not models or provider != "ollama_chat" or base != OLLAMA_URL:
         return models
-    try:
-        tags = httpx.get(f"{base}/api/tags", timeout=5).json()["models"]
-        _embedders[base] = frozenset(
-            f"ollama/{m['name']}" for m in tags if "embedding" in (m.get("capabilities") or ())
-        )
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
-        pass
-    embedders = _embedders.get(base)
+    embedders = _fetch_embedders()
     if embedders is None:
         return models
-    return [m for m in models if (m in embedders) == lists_embedders]
+    return [m for m in models if m not in embedders]
 
 
 model_checks.get_provider_models = _provider_models

@@ -6,18 +6,23 @@
 model_list:
   # Ollama's chat models, as ollama/<name>. The wake hook sets the status
   # page's keep_alive on these two routes.
+  # The key is for the AI server's proxy; Ollama alone ignores it.
   - model_name: "ollama/*"
     litellm_params:
       model: "ollama_chat/*"
       api_base: "{{ ollama_url }}"
+      api_key: os.environ/WHOOPY_OLLAMA_KEY
   # The same machine's embedding models, as ollama-embed/<name>: the wildcard
   # above goes through Ollama's chat API, which LiteLLM cannot embed with.
-  # Same address, so the wake hook wakes the machine for these too. The hook
-  # lists each Ollama model under one of the two routes, by its capabilities.
+  # Through Ollama's OpenAI routes, because LiteLLM sends no key on Ollama's
+  # own embeddings. Same host, so the wake hook wakes the machine for these
+  # too. The hook lists each Ollama model under one of the two routes, by its
+  # capabilities, and builds this route's list itself.
   - model_name: "ollama-embed/*"
     litellm_params:
-      model: "ollama/*"
-      api_base: "{{ ollama_url }}"
+      model: "openai/*"
+      api_base: "{{ ollama_url }}/v1"
+      api_key: os.environ/WHOOPY_OLLAMA_KEY
     model_info:
       mode: "embedding"
 
