@@ -91,41 +91,14 @@ key absent from every YunoHost log; `/v1/models` sorted; a streamed chat
 arrives in pieces; embeddings; `whoopy-status` and `whoopy-models` through
 the proxy; one call to each moved model.
 
-**Still owed:** the wake playtest through the proxy; a PhotoPrism caption
-call from PhotoPrism itself; whether the page's keep_alive reaches an embedding model through
-`v1/embeddings` (`/api/ps` `expires_at`), else say so in the hook and docs.
+Also passed 2026-11-28: the wake playtest through the proxy, 0 failures
+(T-P-4, T-W-1 with keep_alive 3m unloading in 179 s, T-W-2). The page's
+keep_alive does not reach embedders through `v1/embeddings` (they keep
+Ollama's 5 min); the hook and docs say so.
+
+**Still owed:** a caption made by PhotoPrism itself.
 
 ## Tests
-
-### T-W-1 · a request wakes the desktop
-
-`todo` `playtest` `reopened 2026-11-27`
-
-**Do:** `tests/wake-playtest.sh <ai server> ollama/<chat model>`, froaky's
-idle time lowered first. **Pass:** chat 200 from asleep, one resume, asleep
-again after its idle time.
-**Last:** 2026-11-26 at `42253e3`, 0.4.1~ynh2: chat 200 in 27 s, 1 resume,
-asleep after 113 s; `speaches/*` transcription 200 in 16 s. Reopened by the
-0.5.0 binary (`a4ca6df`), whose wake path did not change.
-
-### T-W-2 · a failed wake
-
-`todo` `playtest` `reopened 2026-11-27`
-
-**Do:** a made-up MAC and a 20 s timeout, then two requests. **Pass:** a 503
-after about 21 s, then one in 0 s with "a wake failed less than 15 s ago"; the
-settings restored. `whoopy settings` can now set and restore them.
-**Last:** 2026-11-26 at `42253e3`, 0.4.1~ynh2: 503 in 22 s, then 0 s; the
-open servers kept. Reopened by the 0.5.0 binary.
-
-### T-P-4 · the page's wake
-
-`todo` `playtest` `reopened 2026-11-27`
-
-**Do:** with the desktop asleep, `whoopy status`, `POST /whoopy/wake`, status
-again. **Pass:** asleep, `ok` once Ollama answers, then awake with the last
-wake. **Last:** 2026-11-26 at `42253e3`, 0.4.1~ynh2: `ok` in 11 s, asleep
-after 123 s. Reopened by the 0.5.0 binary.
 
 ### T-P-5 · the status page through the portal
 
@@ -199,6 +172,9 @@ the result is to the house rules.
 
 ## Closed
 
+- `T-W-1` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the AI server's proxy with its key: chat 200 in 16 s from asleep, 1 resume, keep_alive 3m unloading the model in 179 s, asleep again after 123 s
+- `T-W-2` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the proxy: 503 in 21 s with "Ollama did not answer within 20 s", then 503 in 0 s with "a wake failed less than 15 s ago"; the settings and open servers restored
+- `T-P-4` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the proxy: status asleep, the page's Wake `ok` in 11 s, status awake with "answered after 10 s", asleep again after 133 s
 - `B-P-7` closed 2026-11-28 · the docs and the hook's comment name the Speaches route `froaky-speaches/*`, and `doc/api.md` says why the prefix must not begin an owner name: no file names `speaches/` as the route any more
 - `B-M-2` closed 2026-11-27 · the wake hook refuses with 403 a model request whose `tools` name an MCP server of the gateway, by LiteLLM's own `should_use_litellm_mcp_gateway`, whatever the origin (0.5.0~ynh2, upgraded 2026-11-27). Before: `/v1/responses` with a `litellm_proxy/mcp/docs` tool ran `docs-list_folder` and handed the model `docs`' write tools. After, master key on loopback: `/v1/responses`, `/v1/chat/completions` and `/v1/messages`, each with `litellm_proxy/mcp/docs` and `https://<domain>/mcp/docs`, 403 in under 1 s, background responses too, and through the domain from the LAN; the same routes without MCP tools 200. Not tried from outside the LAN: the refusal does not depend on the origin
 - `F-M-17` done 2026-11-27 · `whoopy mcp list`, `add` and `update`, as root, the master key from `whoopy.env`, the token from a pipe, never a terminal (0.5.0~ynh1, released as `whoopy-0.5.0`, upgraded 2026-11-27): a `test` server added at `whoopy`'s own port answered at `/mcp/test` with 4 tools to an ungranted key; after `update --granted` that key was refused ("not allowed to access the requested MCP servers: test") and a granted key listed them; after `update --token-stdin` the granted key still did; an empty `update` and one on the package's `whoopy` refused; the server and both keys deleted
