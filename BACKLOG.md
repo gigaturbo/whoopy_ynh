@@ -83,39 +83,27 @@ Whoopy calls Ollama on its port directly, while Speaches already goes through
 the AI server's proxy with that proxy's model token. One way in, with a token,
 lets the AI server close Ollama's and Speaches' ports to the network.
 
-**Blocked on the AI server** (its own backlog item, filed 2026-11-28): its
-proxy opens only Ollama's OpenAI routes (`/api/ollama/v1/*`) to the model
-token; `/api/ollama/api/tags` and `/api/ps` answer 404 (still so on
-2026-11-28, desktop awake). What Whoopy needs of it:
+**Shipped in 0.6.0~ynh1, not switched on.** The address may carry the
+proxy's prefix, the panel holds the key (set 2026-11-28), and chat, listing,
+embeddings (through `v1/embeddings`) and the daemon send it. The address
+still points at Ollama directly.
 
-- Ollama's own `api/chat`, `api/embed`, `api/tags`, `api/ps`, `api/show` and
-  `api/version` (the daemon's up check) under the proxy's prefix, opened by the model token, and `v1/embeddings`
-  (already there); never create, pull, copy or delete.
-- **Streamed answers passed on as they come**, `application/x-ndjson`
-  included: the proxy holds a whole answer today and gives up after 300 s,
-  which a streamed chat through Whoopy would hit.
-- Hidden models left out of `api/tags` as they are of `v1/models`.
+**Blocked on the AI server** (its own backlog item): checked 2026-11-28 with
+the key, the proxy opens `api/tags`, `api/ps`, `v1/models` and streams answers
+as they come, but answers 401 on `api/version`, the daemon's up check. Pointed
+at the proxy as it is, every wake would wait out its timeout and fail.
 
-**Do, once it is there:**
+**Do, once `api/version` answers 200 with the key:**
 
-- **The panel:** `ollama_url` may carry a path (label "AI server address",
-  same setting); a new password setting `ollama_key`, in its own section,
-  rendered as `WHOOPY_OLLAMA_KEY` in `app.env` and `wake.env`.
-- **`config.yaml`:** `ollama/*` gets `api_key: os.environ/WHOOPY_OLLAMA_KEY`.
-  `ollama-embed/*` becomes `openai/*` on `{{ ollama_url }}/v1`: LiteLLM
-  1.106.6 sends no key on Ollama embeddings (`llms/ollama/completion/handler.py`).
-  It keeps a path on an Ollama `api_base` and sends the Bearer on chat and listing.
-- **`whoopy_wake.py`:** the Bearer on `_provider_models`; `LISTS_EMBEDDERS`
-  keyed on `openai` for the embed route.
-- **`whoopy/src/ollama.rs`:** an optional Bearer on `/api/tags`, `/api/ps` and
-  `up()`, and a base URL with a path; tests.
-- **The package text** names no other app: "the AI server and its proxy".
-- **Live, after the upgrade:** the address and key; `/model/update` on the
-  database models with their own address (`vision-gemma4-12b-mt-*`,
-  `docs-embed`, `docs-ocr`); then the AI server closes 11434 and 8000 to this host.
+- Set the address to `http://192.168.1.42:8970/api/ollama`.
+- `/model/update` on the database models with their own address
+  (`vision-gemma4-12b-mt-*`, `docs-embed`, `docs-ocr`), the key from stdin.
+- Then the AI server closes 11434 and 8000 to this host.
 
 **Check:** the wake playtest through the proxy; `/v1/models` sorts chat and
-embed models; the status page shows loaded models; a PhotoPrism caption call.
+embed models; the status page shows loaded models; a PhotoPrism caption call;
+whether the page's keep_alive reaches an embedding model through
+`v1/embeddings` (`/api/ps` `expires_at`), else say so in the hook and docs.
 
 ## Tests
 
