@@ -77,32 +77,22 @@ Two ways, to be chosen:
 
 ### F-W-3 · reach the AI server's models through its own proxy, with a key
 
-`blocked` `medium` `filed 2026-11-28`
+`testing` `medium` `filed 2026-11-28`
 
 Whoopy calls Ollama on its port directly, while Speaches already goes through
 the AI server's proxy with that proxy's model token. One way in, with a token,
 lets the AI server close Ollama's and Speaches' ports to the network.
 
-**Shipped in 0.6.0~ynh1, not switched on.** The address may carry the
-proxy's prefix, the panel holds the key (set 2026-11-28), and chat, listing,
-embeddings (through `v1/embeddings`) and the daemon send it. The address
-still points at Ollama directly.
+**Live since 2026-11-28.** 0.6.0~ynh1 points at the proxy with its key; the
+four database models on the AI server (`vision-gemma4-12b-mt-caption`,
+`-labels`, `docs-ocr`, `docs-embed`, the last as `openai/` on `/v1`) moved
+with it, options kept; the AI server closed 11434 to this host. Passed: the
+key absent from every YunoHost log; `/v1/models` sorted; a streamed chat
+arrives in pieces; embeddings; `whoopy-status` and `whoopy-models` through
+the proxy; one call to each moved model.
 
-**Blocked on the AI server** (its own backlog item): checked 2026-11-28 with
-the key, the proxy opens `api/tags`, `api/ps`, `v1/models` and streams answers
-as they come, but answers 401 on `api/version`, the daemon's up check. Pointed
-at the proxy as it is, every wake would wait out its timeout and fail.
-
-**Do, once `api/version` answers 200 with the key:**
-
-- Set the address to `http://192.168.1.42:8970/api/ollama`.
-- `/model/update` on the database models with their own address
-  (`vision-gemma4-12b-mt-*`, `docs-embed`, `docs-ocr`), the key from stdin.
-- Then the AI server closes 11434 and 8000 to this host.
-
-**Check:** the wake playtest through the proxy; `/v1/models` sorts chat and
-embed models; the status page shows loaded models; a PhotoPrism caption call;
-whether the page's keep_alive reaches an embedding model through
+**Still owed:** the wake playtest through the proxy; a PhotoPrism caption
+call from PhotoPrism itself; whether the page's keep_alive reaches an embedding model through
 `v1/embeddings` (`/api/ps` `expires_at`), else say so in the hook and docs.
 
 ## Tests
