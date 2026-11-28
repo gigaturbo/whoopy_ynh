@@ -20,6 +20,8 @@ app=whoopy
 domain=$(sudo -n yunohost app setting $app domain)
 install_dir=$(sudo -n yunohost app setting $app install_dir)
 ollama=$(sudo -n yunohost app setting $app ollama_url)
+# The AI server's proxy's key; empty for Ollama alone.
+ollama_key=$(sudo -n yunohost app setting $app ollama_key)
 key=$(sudo -n sed -n 's/^LITELLM_MASTER_KEY=//p' "$install_dir/whoopy.env")
 web=http://127.0.0.1:$(sudo -n yunohost app setting $app port_web)
 fails=0
@@ -27,7 +29,14 @@ fails=0
 check() { # check <test> <condition result 0/1> <what>
     if [ "$2" = 0 ]; then echo "PASS $1: $3"; else echo "FAIL $1: $3"; fails=$((fails + 1)); fi
 }
-awake() { curl -s -m 3 -o /dev/null "$ollama/api/version"; }
+ai() { # ai <curl args>: a call to the AI server, the key read from a pipe, never argv
+    if [ -n "$ollama_key" ]; then
+        curl -s -H @<(printf 'Authorization: Bearer %s\n' "$ollama_key") "$@"
+    else
+        curl -s "$@"
+    fi
+}
+awake() { ai -f -m 3 -o /dev/null "$ollama/api/version"; }
 status_line() {
     sudo -n "$install_dir/bin/whoopy" --socket "/run/$app/wake.sock" status | head -2 | paste -sd ' '
 }
@@ -44,8 +53,9 @@ wait_asleep() { # wait_asleep <max s>; prints the seconds waited
     echo "asleep after $((SECONDS - t0)) s"
 }
 unload() {
-    curl -s -m 5 "$ollama/api/ps" | jq -r '.models[].name' | while read -r m; do
-        curl -s -m 30 -o /dev/null "$ollama/api/generate" -d "{\"model\":\"$m\",\"keep_alive\":0}"
+    # api/chat, not api/generate: the AI server's proxy opens only the former.
+    ai -m 5 "$ollama/api/ps" | jq -r '.models[].name' | while read -r m; do
+        ai -m 30 -o /dev/null "$ollama/api/chat" -d "{\"model\":\"$m\",\"messages\":[],\"keep_alive\":0}"
     done
 }
 chat() { # chat <model>; prints "<http code> <seconds> <body>"
@@ -83,7 +93,7 @@ ka=$(curl -s -m 5 "$web/whoopy/settings" | jq -r .keep_alive)
 if [ -n "$ka" ]; then
     case ${ka: -1} in s) unit=1 ;; m) unit=60 ;; h) unit=3600 ;; esac
     want=$((${ka%?} * unit))
-    left=$(( $(date -d "$(curl -s -m 5 "$ollama/api/ps" | jq -r '.models[0].expires_at')" +%s) - $(date +%s) ))
+    left=$(( $(date -d "$(ai -m 5 "$ollama/api/ps" | jq -r '.models[0].expires_at')" +%s) - $(date +%s) ))
     [ $((want - left)) -ge 0 ] && [ $((want - left)) -lt 120 ]
     check T-W-1 $? "keep_alive $ka: the model unloads in $left s"
 fi
