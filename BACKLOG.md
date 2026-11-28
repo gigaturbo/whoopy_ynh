@@ -85,11 +85,11 @@ lets the AI server close Ollama's and Speaches' ports to the network.
 
 **Blocked on the AI server** (its own backlog item, filed 2026-11-28): its
 proxy opens only Ollama's OpenAI routes (`/api/ollama/v1/*`) to the model
-token; `/api/ollama/api/tags` and `/api/ps` answer 404. What Whoopy needs of
-it:
+token; `/api/ollama/api/tags` and `/api/ps` answer 404 (still so on
+2026-11-28, desktop awake). What Whoopy needs of it:
 
-- Ollama's own `api/chat`, `api/embed`, `api/tags`, `api/ps` and `api/show`
-  under the proxy's prefix, opened by the model token, and `v1/embeddings`
+- Ollama's own `api/chat`, `api/embed`, `api/tags`, `api/ps`, `api/show` and
+  `api/version` (the daemon's up check) under the proxy's prefix, opened by the model token, and `v1/embeddings`
   (already there); never create, pull, copy or delete.
 - **Streamed answers passed on as they come**, `application/x-ndjson`
   included: the proxy holds a whole answer today and gives up after 300 s,
