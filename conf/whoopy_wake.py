@@ -85,20 +85,27 @@ litellm.models_by_provider["ollama"] = []
 # openai/ models on the AI server's host, such as froaky-speaches/*, keep
 # LiteLLM's own listing.
 EMBED_BASE = f"{OLLAMA_URL}/v1"
-# The embedding models last seen, as ollama/<name>, for when /api/tags fails.
+# The embedding models, as ollama/<name>; None when /api/tags last failed.
+# Fetched at most every TAGS_TTL, failures included: the listing runs inside
+# LiteLLM's one worker, and a fetch from a sleeping machine stalls it.
+TAGS_TTL = 60.0
 _embedders: frozenset[str] | None = None
+_fetched_at = -TAGS_TTL
 _get_provider_models = model_checks.get_provider_models
 
 
 def _fetch_embedders():
-    global _embedders
+    global _embedders, _fetched_at
+    if time.monotonic() - _fetched_at < TAGS_TTL:
+        return _embedders
+    _fetched_at = time.monotonic()
     try:
-        tags = httpx.get(f"{OLLAMA_URL}/api/tags", headers=OLLAMA_HEADERS, timeout=5).json()["models"]
+        tags = httpx.get(f"{OLLAMA_URL}/api/tags", headers=OLLAMA_HEADERS, timeout=3).json()["models"]
         _embedders = frozenset(
             f"ollama/{m['name']}" for m in tags if "embedding" in (m.get("capabilities") or ())
         )
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
-        pass
+        _embedders = None
     return _embedders
 
 
