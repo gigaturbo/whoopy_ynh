@@ -44,7 +44,7 @@ ram.runtime = "1G"
     help.en = "Ollama's own address, or the AI server's proxy with the prefix it puts Ollama under; no trailing slash. A proxy's key is set afterwards in the config panel."
     type = "string"
     example = "http://192.168.1.10:11434"
-    pattern.regexp = '^https?://[^/\s]+(/[^\s?#]*[^/\s?#])?$'
+    pattern.regexp = '^https?://[A-Za-z0-9.:\[\]-]+(/[A-Za-z0-9._~%/-]*[A-Za-z0-9._~%-])?$'
     pattern.error = "an address with no trailing slash, e.g. http://192.168.1.10:11434 or http://192.168.1.10:8970/api/ollama"
 
     [install.ui_password]

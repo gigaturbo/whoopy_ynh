@@ -58,7 +58,7 @@ sudo yunohost app config set whoopy main.access.lan_ranges -v "<ranges>"
 | Key | Default | Effect |
 |---|---|---|
 | `main.ollama.ollama_url` | set at install | Where Whoopy reaches Ollama: its own address, or the AI server's proxy and its prefix. No trailing slash. With outbound set to local networks, a private address. |
-| `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to that address. Never shown; leave empty to keep it. Ollama alone needs none. |
+| `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to that address. Never shown; leave empty to keep it, type `none` to remove it. Ollama alone needs none. |
 
 Through a proxy, it must pass on Ollama's own `api/chat`, `api/embed`,
 `api/tags`, `api/ps`, `api/show` and `api/version`, and `v1/embeddings`,

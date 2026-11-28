@@ -44,10 +44,12 @@ set__ui_password() {
     set -o xtrace
 }
 
-# Never shown, kept only when a new one is typed.
+# Never shown, kept only when a new one is typed; "none" clears it.
 set__ollama_key() {
     set +o xtrace
-    if [ -n "${ollama_key:-}" ]; then
+    if [ "${ollama_key:-}" = none ]; then
+        ynh_app_setting_set --key=ollama_key --value=""
+    elif [ -n "${ollama_key:-}" ]; then
         ynh_app_setting_set --key=ollama_key --value="$ollama_key"
     fi
     set -o xtrace
