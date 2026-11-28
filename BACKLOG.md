@@ -75,6 +75,41 @@ Two ways, to be chosen:
   wake hook and MCP. 1.109 adds more MCP fixes, a chat page and
   `LITELLM_OFFLINE_MODE`, with five action items. 1.110 is not worth it yet.
 
+### F-W-3 · reach the AI server's models through its own proxy, with a key
+
+`blocked` `medium` `filed 2026-11-28`
+
+Whoopy calls Ollama on its port directly, while Speaches already goes through
+the AI server's proxy with that proxy's model token. One way in, with a token,
+lets the AI server close Ollama's and Speaches' ports to the network.
+
+**Blocked on the AI server:** its proxy opens only Ollama's OpenAI routes
+(`/api/ollama/v1/*`) to the model token; `/api/ollama/api/tags` and `/api/ps`
+answer 404 (checked 2026-11-28). Whoopy needs Ollama's own `api/chat`,
+`api/tags`, `api/ps` and `api/show` there, and `v1/embeddings`; never create,
+pull, copy or delete.
+
+**Do, once it is there:**
+
+- **The panel:** `ollama_url` may carry a path (label "AI server address",
+  same setting); a new password setting `ollama_key`, in its own section,
+  rendered as `WHOOPY_OLLAMA_KEY` in `app.env` and `wake.env`.
+- **`config.yaml`:** `ollama/*` gets `api_key: os.environ/WHOOPY_OLLAMA_KEY`.
+  `ollama-embed/*` becomes `openai/*` on `{{ ollama_url }}/v1`: LiteLLM
+  1.106.6 sends no key on Ollama embeddings (`llms/ollama/completion/handler.py`).
+  It keeps a path on an Ollama `api_base` and sends the Bearer on chat and listing.
+- **`whoopy_wake.py`:** the Bearer on `_provider_models`; `LISTS_EMBEDDERS`
+  keyed on `openai` for the embed route.
+- **`whoopy/src/ollama.rs`:** an optional Bearer on `/api/tags`, `/api/ps` and
+  `up()`, and a base URL with a path; tests.
+- **The package text** names no other app: "the AI server and its proxy".
+- **Live, after the upgrade:** the address and key; `/model/update` on the
+  database models with their own address (`vision-gemma4-12b-mt-*`,
+  `docs-embed`, `docs-ocr`); then the AI server closes 11434 and 8000 to this host.
+
+**Check:** the wake playtest through the proxy; `/v1/models` sorts chat and
+embed models; the status page shows loaded models; a PhotoPrism caption call.
+
 ## Tests
 
 ### T-W-1 · a request wakes the desktop
