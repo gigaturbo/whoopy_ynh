@@ -126,7 +126,8 @@ enum McpCommand {
 
 #[derive(clap::Args)]
 struct ServeArgs {
-    /// Ollama, scheme://host:port with no path.
+    /// Ollama, or a proxy's prefix in front of it. A key for that proxy is
+    /// read from WHOOPY_OLLAMA_KEY only, never from the command line.
     #[arg(long, env = "WHOOPY_OLLAMA_URL")]
     ollama_url: String,
     /// The wake settings' JSON file; the defaults while it does not exist.
@@ -175,7 +176,11 @@ async fn serve(args: ServeArgs, socket: &Path) -> Result<(), String> {
     // A file the page would refuse stops the start: the wake must not
     // quietly fall back to off.
     let settings = settings::Settings::load(&args.settings)?;
-    let waker = wake::Waker::new(ollama::Ollama::new(&args.ollama_url), settings);
+    // "none" is what the package writes when no key is set.
+    let key = std::env::var("WHOOPY_OLLAMA_KEY")
+        .ok()
+        .filter(|k| !k.is_empty() && k != "none");
+    let waker = wake::Waker::new(ollama::Ollama::new(&args.ollama_url, key), settings);
     let web = args
         .web_port
         .zip(args.web_page)
