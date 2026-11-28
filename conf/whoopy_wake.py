@@ -36,6 +36,8 @@ three gateway routes use, so a new URL form stays covered.
 
 It sets the page's keep_alive on requests to the ollama/ and ollama-embed/
 routes that carry none, read from the daemon at most every KEEP_ALIVE_TTL.
+Ollama honours it on chat only: on ollama-embed/, which goes through its
+OpenAI embeddings route, it keeps the model its own default time.
 
 It also empties LiteLLM's static Ollama model list: while the machine sleeps,
 /api/tags fails and /v1/models would list that instead ("ollama/llama2").
