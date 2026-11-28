@@ -35,7 +35,9 @@ sudo yunohost app install https://github.com/gigaturbo/whoopy_ynh
 ```
 
 Then set the machine's MAC address and switch the wake on, on the
-[status page](doc/config.md#the-status-page) at `/`.
+[status page](doc/config.md#the-status-page) at `/`. If the AI server puts
+Ollama behind a proxy that asks for a key, set its address and key in the
+[config panel](doc/config.md#ai-server).
 
 ## Usage
 

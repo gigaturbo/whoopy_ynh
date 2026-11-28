@@ -50,14 +50,21 @@ sudo yunohost app config set whoopy main.access.lan_ranges -v "<ranges>"
 |---|---|
 | Domain | where Whoopy answers, at its root |
 | Who may open the status page | the group behind the portal for `/`, default `admins` |
-| Ollama URL | scheme, host and port, e.g. `http://192.168.1.10:11434` |
+| AI server address | Ollama's own address, e.g. `http://192.168.1.10:11434`, or the AI server's proxy with the prefix it puts Ollama under, e.g. `http://192.168.1.10:8970/api/ollama` |
 | Admin password | LiteLLM's admin page, user `admin` |
 
-## Ollama
+## AI server
 
 | Key | Default | Effect |
 |---|---|---|
-| `main.ollama.ollama_url` | set at install | Ollama's address, without a path. With outbound set to local networks, a private address. |
+| `main.ollama.ollama_url` | set at install | Where Whoopy reaches Ollama: its own address, or the AI server's proxy and its prefix. No trailing slash. With outbound set to local networks, a private address. |
+| `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to that address. Never shown; leave empty to keep it. Ollama alone needs none. |
+
+Through a proxy, it must pass on Ollama's own `api/chat`, `api/embed`,
+`api/tags`, `api/ps`, `api/show` and `api/version`, and `v1/embeddings`,
+and stream answers as they come. Embedding models are called through
+`v1/embeddings`, because LiteLLM sends no key on Ollama's own embedding
+route.
 
 ## Access
 
