@@ -83,11 +83,18 @@ Whoopy calls Ollama on its port directly, while Speaches already goes through
 the AI server's proxy with that proxy's model token. One way in, with a token,
 lets the AI server close Ollama's and Speaches' ports to the network.
 
-**Blocked on the AI server:** its proxy opens only Ollama's OpenAI routes
-(`/api/ollama/v1/*`) to the model token; `/api/ollama/api/tags` and `/api/ps`
-answer 404 (checked 2026-11-28). Whoopy needs Ollama's own `api/chat`,
-`api/tags`, `api/ps` and `api/show` there, and `v1/embeddings`; never create,
-pull, copy or delete.
+**Blocked on the AI server** (its own backlog item, filed 2026-11-28): its
+proxy opens only Ollama's OpenAI routes (`/api/ollama/v1/*`) to the model
+token; `/api/ollama/api/tags` and `/api/ps` answer 404. What Whoopy needs of
+it:
+
+- Ollama's own `api/chat`, `api/embed`, `api/tags`, `api/ps` and `api/show`
+  under the proxy's prefix, opened by the model token, and `v1/embeddings`
+  (already there); never create, pull, copy or delete.
+- **Streamed answers passed on as they come**, `application/x-ndjson`
+  included: the proxy holds a whole answer today and gives up after 300 s,
+  which a streamed chat through Whoopy would hit.
+- Hidden models left out of `api/tags` as they are of `v1/models`.
 
 **Do, once it is there:**
 
