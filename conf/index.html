@@ -87,12 +87,26 @@ input,select,textarea{min-height:44px;padding:var(--s-2);background:var(--panel-
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Whoopy's own pieces. A wide screen shows the MCP servers beside the
-   status; a tab holding one panel stays at reading width. */
+/* tables, from layout.md; a narrow panel shows them as cards */
+.panel{container-type:inline-size}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{background:var(--panel-2);text-align:left}
+th,td{padding:var(--s-2) var(--s-3);border-bottom:1px solid var(--line);vertical-align:top}
+td{overflow-wrap:anywhere}
+@container (max-width:40em){
+  table.cards thead{display:none}
+  table.cards tr{display:block;border:2px solid var(--line);margin-bottom:var(--s-3)}
+  table.cards td{display:grid;grid-template-columns:8em minmax(0,1fr);gap:var(--s-2);border:0}
+  table.cards td::before{content:attr(data-label);color:var(--muted)}
+  table.cards td:empty{display:none}}
+
+/* Whoopy's own pieces. The MCP Servers tab puts its table beside the Add
+   panel; a tab holding one panel stays at reading width. */
 @media (min-width:75em){
   .panels{align-items:start}
-  .panels[data-tab=status] [data-panel=mcp-servers][hidden]{display:block}
-  .panels:not([data-tab=status]){max-width:60em}}
+  .panel.span2{grid-column:span 2}
+  .panels:not([data-tab=mcp-servers]){max-width:60em}}
 .state{display:flex;align-items:center;gap:var(--s-3);font:600 1.35rem Fredoka,system-ui,sans-serif}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--muted);flex:none}
 .dot.up{background:var(--ok)}
@@ -114,15 +128,13 @@ form button{justify-self:start}
 label.check{display:flex;align-items:center;gap:var(--s-2);min-height:44px;cursor:pointer}
 input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:none;
   accent-color:var(--main);cursor:pointer}
-#mcp-list{list-style:none;padding:0;margin:0}
-#mcp-list li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-2) var(--s-3);
-  padding:var(--s-3) 0;border-bottom:1px solid var(--line)}
-#mcp-list .what{flex:1 1 13rem;min-width:0}
+#mcp-list td{vertical-align:middle}
 #mcp-list strong{font-family:ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
 #mcp-list .url{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
-#mcp-list .access{display:flex;flex-wrap:wrap;gap:0 var(--s-5);font-size:.9rem}
-#mcp-list form.token{flex:1 1 100%}
+#mcp-list .note{color:var(--muted);font-size:.9rem}
+#mcp-list label.check{font-size:.9rem}
 #mcp-list .actions{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+#mcp-list tr[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -155,9 +167,12 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
     <button id="wake" class="main" type="button">Wake</button>
     <p id="message" class="msg"></p>
   </section>
-  <section class="panel" data-panel="mcp-servers" id="mcp" hidden>
+  <section class="panel span2" data-panel="mcp-servers" id="mcp" hidden>
     <h2>MCP servers</h2>
-    <ul id="mcp-list"></ul>
+    <div class="scroll"><table class="cards" id="mcp-table" hidden>
+      <thead><tr><th>Server</th><th>From the internet</th><th>Every key</th><th>Actions</th></tr></thead>
+      <tbody id="mcp-list"></tbody>
+    </table></div>
     <p id="mcp-message" class="msg" role="status"></p>
     <p class="hint">"From the internet" is Whoopy's: without it a server answers
       the local networks only. "Every key" is LiteLLM's: without it only the keys
@@ -167,8 +182,10 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
       stroke-linecap="square" stroke-linejoin="miter"><path d="M7 3H3v10h10V9"/><path d="M9 2h5v5M14 2 7 9"/></svg><span
       class="sr">(opens in a new tab)</span></a> (MCP Servers, Virtual Keys). Who may use
       /mcp/whoopy is set in the YunoHost config panel.</p>
+  </section>
+  <section class="panel" data-panel="mcp-servers" id="mcp-new" hidden>
+    <h2>Add a server</h2>
     <form id="mcp-add" hidden>
-      <h3>Add a server</h3>
       <label class="row"><span>Name, served at /mcp/&lt;name&gt;</span>
         <input type="text" name="name" required pattern="[a-z0-9_]{1,32}"
                title="Lower-case letters, digits and _" autocomplete="off"></label>
@@ -179,6 +196,7 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
       <label class="check"><input type="checkbox" name="all" checked> Every key may use it</label>
       <button type="submit" class="main">Add</button>
     </form>
+    <p id="add-message" class="msg" role="status"></p>
   </section>
   <section class="panel" data-panel="config" id="settings" hidden>
     <h2>Wake settings</h2>
@@ -297,9 +315,10 @@ function litellmToken() {
   } catch { return ""; }
 }
 
-function mcpSay(text, bad = false) {
-  $("mcp-message").textContent = text;
-  $("mcp-message").classList.toggle("bad", bad);
+// Puts a sentence in one of the page's message lines, in red if it failed.
+function tell(id, text, bad = false) {
+  $(id).textContent = text;
+  $(id).classList.toggle("bad", bad);
 }
 
 // Resolves to the JSON answer, or throws a sentence for the user.
@@ -322,7 +341,8 @@ async function litellm(method, path, body) {
   return out;
 }
 
-// A checkbox that sends its new state, and puts it back if that fails.
+// A checkbox that sends its new state, and puts it back if that fails. Its
+// column names it on screen; `label` names it for a screen reader.
 function toggle(label, tip, checked, send) {
   const box = document.createElement("label");
   box.className = "check";
@@ -334,20 +354,23 @@ function toggle(label, tip, checked, send) {
     input.disabled = true;
     try {
       await send(input.checked);
-      mcpSay("Saved.");
+      tell("mcp-message", "Saved.");
     } catch (e) {
       input.checked = !input.checked;
-      mcpSay(e.message || String(e), true);
+      tell("mcp-message", e.message || String(e), true);
     }
     input.disabled = false;
   });
-  box.append(input, label);
+  const name = document.createElement("span");
+  name.className = "sr";
+  name.textContent = label;
+  box.append(input, name);
   return box;
 }
 
 // The "From the internet" box: the wake daemon keeps the list nginx checks.
 function openToggle(name, checked) {
-  return toggle("From the internet", "Off: only the local networks reach it. A key is needed either way.",
+  return toggle(`/mcp/${name} from the internet`, "Off: only the local networks reach it. A key is needed either way.",
     checked, async (on) => {
     const r = await fetch("/whoopy/mcp-public", {
       method: "POST", redirect: "manual",
@@ -359,6 +382,35 @@ function openToggle(name, checked) {
   });
 }
 
+// A table cell, labelled for the cards a narrow panel shows.
+function cell(label, ...content) {
+  const td = document.createElement("td");
+  td.dataset.label = label;
+  td.append(...content);
+  return td;
+}
+
+// One server's row: its path, then a muted line under it.
+function serverRow(path, line, open) {
+  const tr = document.createElement("tr");
+  const name = document.createElement("strong");
+  name.textContent = `/mcp/${path}`;
+  const url = document.createElement("div");
+  url.className = "url";
+  url.textContent = line;
+  const what = document.createElement("div");
+  what.append(name, url);
+  tr.append(cell("Server", what), cell("From the internet", openToggle(path, open)));
+  return tr;
+}
+
+function note(text) {
+  const span = document.createElement("span");
+  span.className = "note";
+  span.textContent = text;
+  return span;
+}
+
 async function listMcp() {
   let servers, open;
   try {
@@ -368,107 +420,95 @@ async function listMcp() {
     open = (await r.json()).mcp_public || [];
   } catch (e) {
     $("mcp-list").replaceChildren();
+    $("mcp-table").hidden = true;
     $("mcp-add").hidden = true;
-    mcpSay(e.message, true);
+    tell("mcp-message", e.message, true);
+    tell("add-message", e.message, true);
     return;
   }
+  $("mcp-table").hidden = false;
   $("mcp-add").hidden = false;
-  $("mcp-list").replaceChildren(...servers.map((s) => {
-    const li = document.createElement("li");
-    const what = document.createElement("div");
-    what.className = "what";
-    const name = document.createElement("strong");
+  const rows = [];
+  for (const s of servers) {
     const path = s.alias || s.server_name;
-    name.textContent = `/mcp/${path}`;
-    const url = document.createElement("div");
-    url.className = "url";
-    url.textContent = `${s.url || s.command || ""}`
-      + (s.is_config ? ` · from the package, ${s.allow_all_keys ? "every key" : "granted keys"} (config panel)` : "");
-    const access = document.createElement("div");
-    access.className = "access";
-    access.append(openToggle(path, open.includes(path)));
-    if (!s.is_config) {
-      access.append(toggle("Every key", "Off: only the keys granted this server may use it.",
-        !!s.allow_all_keys, (on) =>
-        litellm("PUT", "/v1/mcp/server", { server_id: s.server_id, allow_all_keys: on })));
+    const tr = serverRow(path, s.url || s.command || "", open.includes(path));
+    rows.push(tr);
+    if (s.is_config) {
+      tr.append(cell("Every key", note(`${s.allow_all_keys ? "yes" : "granted keys"}, set in the config panel`)),
+        cell("Actions", note("from the package")));
+      continue;
     }
-    what.append(name, url, access);
-    li.append(what);
-    if (!s.is_config) {
-      // A new token in place: the server keeps its id, so keys keep their grant.
-      const edit = document.createElement("button");
-      edit.type = "button";
-      edit.textContent = "Token";
+    tr.append(cell("Every key", toggle(`/mcp/${path} for every key`,
+      "Off: only the keys granted this server may use it.", !!s.allow_all_keys, (on) =>
+      litellm("PUT", "/v1/mcp/server", { server_id: s.server_id, allow_all_keys: on }))));
+    // A new token in place: the server keeps its id, so keys keep their grant.
+    // Its form opens in a row of its own under the server's.
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.textContent = "Token";
+    edit.setAttribute("aria-expanded", "false");
+    const formRow = document.createElement("tr");
+    formRow.hidden = true;
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    const form = document.createElement("form");
+    form.innerHTML = `<label class="row"><span></span>
+      <input type="password" name="token" required autocomplete="off"></label>
+      <div class="actions"><button type="submit" class="main">Save</button>
+      <button type="button" name="cancel">Cancel</button></div>`;
+    form.querySelector("span").textContent = `New Bearer token for /mcp/${path}`;
+    td.append(form);
+    formRow.append(td);
+    const close = () => {
+      form.reset();
+      formRow.hidden = true;
       edit.setAttribute("aria-expanded", "false");
-      const form = document.createElement("form");
-      form.className = "token";
-      form.hidden = true;
-      form.innerHTML = `<label class="row"><span></span>
-        <input type="password" name="token" required autocomplete="off"></label>
-        <div class="actions"><button type="submit" class="main">Save</button>
-        <button type="button" name="cancel">Cancel</button></div>`;
-      form.querySelector("span").textContent = `New Bearer token for /mcp/${path}`;
-      const close = () => {
-        form.reset();
-        form.hidden = true;
-        edit.setAttribute("aria-expanded", "false");
-      };
-      edit.addEventListener("click", () => {
-        if (!form.hidden) return close();
-        form.hidden = false;
-        edit.setAttribute("aria-expanded", "true");
-        form.elements.token.focus();
-      });
-      form.elements.cancel.addEventListener("click", close);
-      form.addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        try {
-          await litellm("PUT", "/v1/mcp/server", {
-            server_id: s.server_id, auth_type: "bearer_token",
-            credentials: { auth_value: form.elements.token.value },
-          });
-          close();
-          mcpSay(`Token changed for /mcp/${path}.`);
-        } catch (e) { mcpSay(e.message, true); }
-      });
-      const rm = document.createElement("button");
-      rm.type = "button";
-      rm.className = "danger";
-      rm.textContent = "Remove";
-      rm.addEventListener("click", async () => {
-        if (!confirm(`Remove /mcp/${s.server_name}? Keys granted it lose the grant.`)) return;
-        try {
-          await litellm("DELETE", `/v1/mcp/server/${encodeURIComponent(s.server_id)}`);
-          mcpSay(`Removed ${s.server_name}.`);
-        } catch (e) { mcpSay(e.message, true); }
-        listMcp();
-      });
-      const buttons = document.createElement("div");
-      buttons.className = "actions";
-      buttons.append(edit, rm);
-      li.append(buttons, form);
-    }
-    return li;
-  }));
+    };
+    edit.addEventListener("click", () => {
+      if (!formRow.hidden) return close();
+      formRow.hidden = false;
+      edit.setAttribute("aria-expanded", "true");
+      form.elements.token.focus();
+    });
+    form.elements.cancel.addEventListener("click", close);
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      try {
+        await litellm("PUT", "/v1/mcp/server", {
+          server_id: s.server_id, auth_type: "bearer_token",
+          credentials: { auth_value: form.elements.token.value },
+        });
+        close();
+        tell("mcp-message", `Token changed for /mcp/${path}.`);
+      } catch (e) { tell("mcp-message", e.message, true); }
+    });
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "danger";
+    rm.textContent = "Remove";
+    rm.addEventListener("click", async () => {
+      if (!confirm(`Remove /mcp/${s.server_name}? Keys granted it lose the grant.`)) return;
+      try {
+        await litellm("DELETE", `/v1/mcp/server/${encodeURIComponent(s.server_id)}`);
+        tell("mcp-message", `Removed ${s.server_name}.`);
+      } catch (e) { tell("mcp-message", e.message, true); }
+      listMcp();
+    });
+    const buttons = document.createElement("div");
+    buttons.className = "actions";
+    buttons.append(edit, rm);
+    tr.append(cell("Actions", buttons));
+    rows.push(formRow);
+  }
   // Names still open with no server behind them (removed, or /mcp/whoopy
   // turned off in the panel): listed so they can be closed.
   const paths = servers.map((s) => s.alias || s.server_name);
   for (const n of open.filter((n) => !paths.includes(n))) {
-    const li = document.createElement("li");
-    const what = document.createElement("div");
-    what.className = "what";
-    const name = document.createElement("strong");
-    name.textContent = `/mcp/${n}`;
-    const url = document.createElement("div");
-    url.className = "url";
-    url.textContent = "no such server, still open from the internet";
-    const access = document.createElement("div");
-    access.className = "access";
-    access.append(openToggle(n, true));
-    what.append(name, url, access);
-    li.append(what);
-    $("mcp-list").append(li);
+    const tr = serverRow(n, "no such server, still open from the internet", true);
+    tr.append(cell("Every key"), cell("Actions"));
+    rows.push(tr);
   }
+  $("mcp-list").replaceChildren(...rows);
 }
 
 $("mcp-add").addEventListener("submit", async (ev) => {
@@ -485,16 +525,12 @@ $("mcp-add").addEventListener("submit", async (ev) => {
   try {
     await litellm("POST", "/v1/mcp/server", body);
     ev.target.reset();
-    mcpSay(`Added: /mcp/${body.server_name}.`);
-  } catch (e) { mcpSay(e.message, true); }
+    tell("add-message", `Added: /mcp/${body.server_name}.`);
+  } catch (e) { tell("add-message", e.message, true); }
   listMcp();
 });
 
 // Wake settings, kept by the wake daemon and applied at once.
-function setSay(text, bad = false) {
-  $("set-message").textContent = text;
-  $("set-message").classList.toggle("bad", bad);
-}
 
 async function loadSettings() {
   try {
@@ -506,7 +542,7 @@ async function loadSettings() {
     f.wol_enabled.checked = st.wol_enabled;
     for (const k of ["wol_mac", "wol_broadcast", "wake_timeout_s", "keep_alive"]) f[k].value = st[k];
     $("set-form").hidden = false;
-  } catch (e) { setSay(e.message || String(e), true); }
+  } catch (e) { tell("set-message", e.message || String(e), true); }
 }
 
 $("set-form").addEventListener("submit", async (ev) => {
@@ -525,9 +561,9 @@ $("set-form").addEventListener("submit", async (ev) => {
     });
     if (r.type === "opaqueredirect") throw new Error("Your portal session has expired, reload the page.");
     if (!r.ok) throw new Error(await r.text() || `The wake service answered ${r.status}.`);
-    setSay("Saved. The next wake uses them.");
+    tell("set-message", "Saved. The next wake uses them.");
     refresh();
-  } catch (e) { setSay(e.message || String(e), true); }
+  } catch (e) { tell("set-message", e.message || String(e), true); }
 });
 
 // The in-page tabs: the address's #part names the panel shown, none is Status.
@@ -535,7 +571,7 @@ function showTab() {
   const tab = location.hash.slice(1) || "status";
   const known = document.querySelector(`[data-panel="${CSS.escape(tab)}"]`) ? tab : "status";
   for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== known;
-  // Read by the wide layout, which shows the MCP servers beside the status.
+  // Read by the wide layout, which widens the page for the MCP Servers tab only.
   document.querySelector("main").dataset.tab = known;
   for (const a of document.querySelectorAll("nav.tabs a[data-tab]")) {
     if (a.dataset.tab === known) a.setAttribute("aria-current", "page");

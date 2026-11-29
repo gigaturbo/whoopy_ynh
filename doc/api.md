@@ -27,9 +27,11 @@ The chip at the top right says whether the AI server is awake, waking,
 asleep, or out of reach (offline). `/` has three tabs and two links out:
 
 - **Status:** whether the AI server is awake, its last wake, and a Wake
-  button. On a wide screen the MCP servers sit beside it.
-- **MCP Servers:** the [MCP servers](mcp.md#adding-an-mcp-server), listed,
-  added, removed and given a new token once signed in to LiteLLM's admin page.
+  button.
+- **MCP Servers:** a table of the [MCP servers](mcp.md#adding-an-mcp-server),
+  one row each, with who may reach it and its Token and Remove buttons; beside
+  it, or below on a narrow screen, a panel to add one. Both need you signed in
+  to LiteLLM's admin page.
 - **Config:** the [wake settings](config.md#the-status-page).
 - **LiteLLM Admin** opens LiteLLM's admin page (`/ui/`) in a new tab, and
   **LiteLLM API** its API reference (`/docs`).

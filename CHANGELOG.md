@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0~ynh2 (2026-11-29)
+
+- [x] **FEAT** the MCP Servers tab lists the servers as a table and adds one from its own panel; the Status tab no longer shows them
+
 ## 0.6.0~ynh1 (2026-11-28)
 
 - [x] **FEAT** Whoopy reaches the AI server through its proxy: the address may carry the proxy's prefix, and a new panel setting holds the proxy's key
