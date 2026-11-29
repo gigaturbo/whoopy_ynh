@@ -77,40 +77,6 @@ Two ways, to be chosen:
 
 ## Tests
 
-### T-P-5 · the status page through the portal
-
-`todo` `playtest` `reopened 2026-11-24`
-
-**Do:** through the portal as an admin: the page, a wake, a refused and a
-good Save on the Config tab, the LiteLLM links.
-**Pass:** the real state in the chip and the panel, "Awake after N s", the
-daemon's reason on a refused Save, a good one kept after a reload.
-**Last:** 2026-11-26 at `42253e3`, 0.4.1~ynh2, on loopback in a browser,
-from asleep: chip `asleep`, "The AI server is asleep"; Wake gave "Awake after
-10 s.", chip `awake`, last wake "answered after 10 s"; a 5 s timeout refused
-with "The wake timeout is 10 to 540 seconds.", a Save of the same values
-"Saved. The next wake uses them." and 120 kept after a reload. Only console
-errors: the mascot, font and favicons nginx serves, and the refused Save's
-400. Logged out through the domain: `/`, `/whoopy/status`, `/ui/`,
-`/key/list` 302 to the portal. Still to run: the portal as an admin.
-
-### T-M-11 · the page's MCP section
-
-`todo` `playtest` `reopened 2026-11-23`
-
-**Do:** through the portal as an admin, on the MCP Servers tab, signed out
-of `/ui/` then signed in; add a test server, use it, remove it.
-**Pass:** signed out, a sign-in message and no form; signed in, the servers
-listed, `whoopy` marked from the package; the test server answers at
-`/mcp/<name>` with a key, and is gone once removed.
-**Last:** 2026-11-26 at `42253e3`, 0.4.1~ynh2, on loopback with a real
-sign-in, listing only (no server added or removed): signed out, "Sign in to
-the admin page first" and no form; signed in, `docs`, `flambyno`, `web` open
-to the internet with Remove, `whoopy` "from the package, every key (config
-panel)" with only its internet box, the Add form shown. Only console errors:
-the assets nginx serves. Still to run: the portal as an admin, and an add
-and remove (last 2026-11-24 at `a292199`, passed).
-
 ### T-M-1 · the compact format packs to Tandoor's JSON
 
 `todo` `spec` `filed 2026-11-06` `needs: F-M-1`
@@ -149,6 +115,8 @@ the result is to the house rules.
 
 ## Closed
 
+- `T-M-11` done `playtest` 2026-11-29 at `e5257fe` · 0.6.0~ynh1 through the portal as an admin: the MCP Servers tab passed. On loopback 2026-11-28: signed out, a sign-in message and no form; signed in, the servers listed, `whoopy` from the package with no Remove; `t_m11` added on the page answered an ordinary key at `/mcp/t_m11`, then removed, refused and gone from `/v1/mcp/server`; no console error
+- `T-P-5` done `playtest` 2026-11-29 at `e5257fe` · 0.6.0~ynh1 through the portal as an admin: the wake, the Config tab's refused and good Save, the LiteLLM links all passed. On loopback 2026-11-28: chip and panel `awake`, a 5 s timeout refused with the daemon's reason, a good Save kept after a reload, the links open the dashboard and Swagger in a new page; logged out, `/`, `/ui/`, `/docs`, `/whoopy/status`, `/key/list`, `/v1/mcp/server` land on the portal's login; `check_page.py` no fault at six sizes on three tabs but the assets nginx serves
 - `F-W-3` done 2026-11-28 · Whoopy reaches Ollama through the AI server's proxy with its model token (0.6.0~ynh1): the address carries the proxy's prefix, the key is a panel setting, embeddings go through `v1/embeddings`; the four database models on the AI server moved with it and 11434 is closed to this host. Passed: the key in no YunoHost log, `/v1/models` sorted, streamed chat, embeddings, the MCP status and models tools, the wake playtest (T-W-1, T-W-2, T-P-4), and a PhotoPrism caption (`vision run --force -s openai` on one photo, 26 s, the same text as before by its fixed seed). The page's keep_alive does not reach embedders
 - `T-W-1` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the AI server's proxy with its key: chat 200 in 16 s from asleep, 1 resume, keep_alive 3m unloading the model in 179 s, asleep again after 123 s
 - `T-W-2` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the proxy: 503 in 21 s with "Ollama did not answer within 20 s", then 503 in 0 s with "a wake failed less than 15 s ago"; the settings and open servers restored
