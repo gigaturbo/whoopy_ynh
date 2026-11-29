@@ -113,37 +113,11 @@ listed and a search works; the bare call refused; no wake packet in
 **Pass:** both succeed; record how each passes the Whoopy token and how close
 the result is to the house rules.
 
-### T-P-5 · the status page through the portal
-
-`todo` `playtest` `reopened 2026-11-29`
-
-**Do:** through the portal as an admin: the page, a wake, a refused and a
-good Save on the Config tab, the LiteLLM links.
-**Pass:** the real state in the chip and the panel, "Awake after N s", the
-daemon's reason on a refused Save, a good one kept after a reload; no MCP
-server on the Status tab at any width.
-**Last:** 2026-11-29 at `e5257fe`, 0.6.0~ynh1, through the portal as an
-admin: the wake, the Config tab's refused and good Save, the LiteLLM links all
-passed. Reopened by F-P-11.
-
-### T-M-11 · the page's MCP section
-
-`todo` `playtest` `reopened 2026-11-29`
-
-**Do:** through the portal as an admin, on the MCP Servers tab, signed out
-of `/ui/` then signed in; add a test server, use it, change its token, remove it.
-**Pass:** signed out, a sign-in message in both panels and no table or form;
-signed in, the servers in the table, `whoopy` from the package; the test
-server answers at `/mcp/<name>` with a key, its Token row opens under it, and
-it is gone once removed.
-**Last:** 2026-11-29 at `e5257fe`, 0.6.0~ynh1, through the portal as an
-admin: passed (servers listed, `t_m11` added, answered, removed). Reopened by
-F-P-11.
-
 ## Closed
 
-- `F-P-11` done 2026-11-29 · the MCP Servers tab shows the servers as a table (cards on a phone) and adds one from its own panel beside it; the Status tab no longer shows them (0.6.0~ynh2, not installed): `check_page.py` no fault at six sizes on three tabs against a stub with a package server, two added ones and an orphan open name; the Token row, Add's own message and the signed-out state driven in a browser; screenshots read; through the portal: T-P-5, T-M-11
-
+- `T-M-11` done `playtest` 2026-11-29 at `dd30238` · 0.6.0~ynh2 through the portal as an admin: the MCP Servers tab passed, its server table and Add panel
+- `T-P-5` done `playtest` 2026-11-29 at `dd30238` · 0.6.0~ynh2 through the portal as an admin: passed, no MCP server on the Status tab
+- `F-P-11` done 2026-11-29 · the MCP Servers tab shows the servers as a table (cards on a phone) and adds one from its own panel beside it; the Status tab no longer shows them (0.6.0~ynh2, upgraded 2026-11-29): `check_page.py` no fault at six sizes on three tabs against a stub with a package server, two added ones and an orphan open name; the Token row, Add's own message and the signed-out state driven in a browser; screenshots read; through the portal: T-P-5, T-M-11
 - `F-W-3` done 2026-11-28 · Whoopy reaches Ollama through the AI server's proxy with its model token (0.6.0~ynh1): the address carries the proxy's prefix, the key is a panel setting, embeddings go through `v1/embeddings`; the four database models on the AI server moved with it and 11434 is closed to this host. Passed: the key in no YunoHost log, `/v1/models` sorted, streamed chat, embeddings, the MCP status and models tools, the wake playtest (T-W-1, T-W-2, T-P-4), and a PhotoPrism caption (`vision run --force -s openai` on one photo, 26 s, the same text as before by its fixed seed). The page's keep_alive does not reach embedders
 - `T-W-1` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the AI server's proxy with its key: chat 200 in 16 s from asleep, 1 resume, keep_alive 3m unloading the model in 179 s, asleep again after 123 s
 - `T-W-2` done `playtest` 2026-11-28 at `4b9ccd0` · 0.6.0~ynh1 through the proxy: 503 in 21 s with "Ollama did not answer within 20 s", then 503 in 0 s with "a wake failed less than 15 s ago"; the settings and open servers restored
