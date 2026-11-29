@@ -10,52 +10,13 @@ runtime.
 |---|---|
 | `W` | Waking the AI server |
 | `P` | The packaging, the lifecycle scripts and the config panel |
-| `M` | The MCP tool servers Whoopy publishes |
+| `M` | The MCP server Whoopy publishes, and the other MCP servers it lists |
 
 ## Bugs
 
 None open.
 
 ## Features
-
-### F-M-1 · a Tandoor recipe tool server behind `/mcp/tandoor`
-
-`todo` `large` `filed 2026-11-06`
-
-Agents on local models (Hermes Agent, Open WebUI) cannot search, read or add
-Tandoor recipes. LiteLLM's built-in OpenAPI-to-MCP route cannot do it: it sends
-JSON bodies only, so no photo, and leaves body `$ref`s unresolved.
-
-**Do:** its own YunoHost app, `cheruby-recipes-mcp_ynh` in its own repository,
-not in Whoopy (decided 2026-11-07: one app per MCP server). A loopback tool
-server in Python, with its own root-600 env holding the Tandoor token and a
-shared secret. Outbound HTTPS to the internet (decided 2026-11-09): the
-photo download of `pack` needs it already. A URL resolving to loopback, the
-LAN or link-local is refused, rechecked after each redirect, as
-`ai-websearch-mcp` does. Seven tools, named and described as the
-`tandoor-recipe` skill's `references/mcp-tools.json`, which the recipe-tuner
-model is trained on:
-
-- **On Tandoor:** `search_recipes`, `get_recipe`, `list_keywords`, and
-  `add_recipe` taking the skill's compact format, packing it as the skill's
-  `pack` does, then setting the photo with a multipart
-  `PUT /api/recipe/{id}/image/`.
-- **On the web:** `find_recipes`, `read_page`, `pick_recipes`, the skill's
-  `search`, `read` and `pick` moves.
-
-The skill's `scripts/move.py` is the code for all of them but the Tandoor
-calls: ported and kept in step, or imported from a pinned copy, so its output
-stays what the model was trained on.
-Calls to Tandoor on loopback carry its domain as `Host`. Whoopy's package does not
-know it: it is added as a database MCP server `tandoor` (LiteLLM's admin page
-or Whoopy's page, F-M-13), over `http`, Bearer auth, every key. Install, upgrade and
-anything written to the live Tandoor need the author's go-ahead.
-
-### F-M-2 · update a recipe, the shopping list and the meal plan
-
-`todo` `medium` `filed 2026-11-06` `needs: F-M-1`
-
-The first Tandoor tool server only searches, reads and adds recipes.
 
 ### F-P-5 · move off LiteLLM 1.106.6
 
@@ -77,44 +38,16 @@ Two ways, to be chosen:
 
 ## Tests
 
-### T-M-1 · the compact format packs to Tandoor's JSON
-
-`todo` `spec` `filed 2026-11-06` `needs: F-M-1`
-
-**Do:** convert the tiramisu from the `tandoor-recipe` skill's `SKILL.md`
-offline. **Pass:** the missing amount, the single unnumbered action, the
-"Variantes" step and water with `ignore_shopping` come out as the skill's
-`pack` makes them.
-
-### T-M-2 · the tool server against the live Tandoor
-
-`todo` `playtest` `filed 2026-11-06` `needs: F-M-1`
-
-**Do:** after asking, run the server by hand with a token the author gives;
-search, read, then add one test recipe with a photo URL and delete it.
-**Pass:** the recipe and its photo show on its Tandoor page.
-
-### T-M-3 · `/mcp/tandoor` through Whoopy after an upgrade
-
-`todo` `playtest` `filed 2026-11-06` `needs: F-M-1`
-
-**Do:** after asking to upgrade, call `/mcp/tandoor` without a token, with a
-Whoopy token, and the tool server directly without the shared secret.
-**Pass:** 401 without a token and no portal redirect; with one, four tools
-listed and a search works; the bare call refused; no wake packet in
-`journalctl -u whoopy`.
-
-### T-M-4 · local-model clients add a recipe from a URL
-
-`todo` `playtest` `filed 2026-11-06` `needs: T-M-3`
-
-**Do:** with `ollama/gemma4-12b-ud-64k`, have Hermes Agent and Open WebUI
-0.11.3 (External Tools, Streamable HTTP) each add one recipe from a URL.
-**Pass:** both succeed; record how each passes the Whoopy token and how close
-the result is to the house rules.
+Nothing open.
 
 ## Closed
 
+- `F-M-1` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
+- `F-M-2` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
+- `T-M-1` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
+- `T-M-2` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
+- `T-M-3` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
+- `T-M-4` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
 - `T-M-11` done `playtest` 2026-11-29 at `dd30238` · 0.6.0~ynh2 through the portal as an admin: the MCP Servers tab passed, its server table and Add panel
 - `T-P-5` done `playtest` 2026-11-29 at `dd30238` · 0.6.0~ynh2 through the portal as an admin: passed, no MCP server on the Status tab
 - `F-P-11` done 2026-11-29 · the MCP Servers tab shows the servers as a table (cards on a phone) and adds one from its own panel beside it; the Status tab no longer shows them (0.6.0~ynh2, upgraded 2026-11-29): `check_page.py` no fault at six sizes on three tabs against a stub with a package server, two added ones and an orphan open name; the Token row, Add's own message and the signed-out state driven in a browser; screenshots read; through the portal: T-P-5, T-M-11
