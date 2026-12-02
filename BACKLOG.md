@@ -42,7 +42,7 @@ Nothing open.
 
 ## Closed
 
-- `B-M-18` closed 2026-12-01 · not Whoopy's: LiteLLM passes the servers' guides, `initialize` on `/mcp/docs` and `/mcp/web` returning each one's `instructions` in full; rikkahub never reads them (no `serverInstructions` in its code). Mitigated by the guides in the rikkahub assistant's system prompt; asked upstream in rikkahub's chat group 2026-12-01. A probe that fails after a LiteLLM restart leaves the first `initialize` without them
+- `B-M-18` closed 2026-12-01 · not Whoopy's: LiteLLM passes the servers' guides, `initialize` on `/mcp/docs` and `/mcp/web` returning each one's `instructions` in full; rikkahub never reads them (no `serverInstructions` in its code). Mitigated by the guides in the rikkahub assistant's system prompt; asked upstream in rikkahub's chat group 2026-12-01, the maintainer confirmed it, filed as rikkahub#2411 (https://github.com/rikkahub/rikkahub/issues/2411). A probe that fails after a LiteLLM restart leaves the first `initialize` without them
 - `F-M-1` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
 - `F-M-2` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
 - `T-M-1` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
