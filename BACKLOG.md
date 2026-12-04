@@ -39,8 +39,9 @@ Upgraded 2026-12-04: seven migrations applied, no error in the journal;
 tool calls (Paris, Lyon) through `ollama_chat/` and `ollama/`, embeddings
 768 dimensions through `ollama-embed/` and `docs-embed`.
 
-**Do:** T-M-11 (sign-in and grants changed in 1.108.0); a wake from asleep
-through the hook (`tests/wake-playtest.sh`) on the new LiteLLM.
+T-M-11 passed.
+
+**Do:** a wake from asleep through the hook (`tests/wake-playtest.sh`) on the new LiteLLM.
 
 ## Tests
 
@@ -67,19 +68,9 @@ changed after its last result. Needs a machine outside the LAN.
 
 **Check:** the skill's T-M-10; record it with `checks.py pass mcp-open`.
 
-### T-M-11 · the status page's MCP Servers tab as an admin
-
-`todo` `playtest` `filed 2026-11-22`
-
-Owed since `conf/requirements.txt` moved LiteLLM to 1.108.24, whose sign-in
-and MCP grants changed in 1.108.0 (F-P-5).
-
-**Last:** 2026-11-29 at `dd30238`, on 0.6.0~ynh2, through the portal as an admin: the MCP Servers tab passed, its server table and Add panel
-
-**Check:** the skill's T-M-11; record it with `checks.py pass page-mcp`.
-
 ## Closed
 
+- `T-M-11` done `playtest` 2026-12-04 at `07227fd` · 0.6.0~ynh3 on LiteLLM 1.108.24, in a browser on the daemon's loopback port with LiteLLM's own sign-in: signed out it asks to sign in, no form; signed in the five servers listed, `whoopy` from the package; `tm11check` added, 4 tools at `/mcp/tm11check` with a key, 401 without; removed, gone from the list and refused by the gateway
 - `T-P-1` done 2026-12-04 · automated as the check `access`, run after each install or upgrade: the API's key, the management routes sent to the portal, every MCP server's 401; the migrations at first start are not probed
 - `T-M-8` done 2026-12-04 · automated as the check `access`: `/mcp/whoopy` lists its four tools with a key and `whoopy-status` answers; `whoopy-wake` is not called, as it would wake the AI server
 - `T-M-7` done 2026-12-04 · automated as the check `access`: every MCP server LiteLLM lists 401s without a key, never sent to the portal; the tool calls of `/mcp/web` belong to cheruby-search-mcp
