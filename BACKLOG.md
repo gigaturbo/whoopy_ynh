@@ -20,21 +20,24 @@ None open.
 
 ### F-P-5 · move off LiteLLM 1.106.6
 
-`todo` `medium` `filed 2026-11-20`
+`wip` `medium` `filed 2026-11-20`
 
-Checked 2026-11-20: no advisory on LiteLLM 1.106.6 itself, but three open on
-its dependencies (oauthlib, opentelemetry-api, dnspython; R35 on the server).
-Two ways, to be chosen:
+Re-locked to 1.108.24 on 2026-12-04 (0.6.0~ynh3, not yet installed), with
+dnspython 2.9.2, oauthlib 4.0.1 and opentelemetry-api 1.45.3: the
+`advisories` check passes. Chosen against the latest, 1.112.1: from 1.111.0
+LiteLLM starts Prisma's query engine itself on a random port, past
+`whoopy_prisma.py`, which the loopback table would cut from its database.
+1.106.12 lacks three fixes made in 1.108.0 only. 1.108 is LiteLLM's LTS line,
+announced until 2026-12-31. 1.108 also brings the parallel tool call fix on
+`ollama_chat/`. The patch points the hook and the docs rely on were read in
+the 1.108.24 wheel and hold: the MCP gateway test, the wildcard listing, the
+MCP path parsing, the sign-in cookie, the OpenAI listing, the partial update.
+No new route under `/v1` or `/mcp` on the proxy.
 
-- **Stay on 1.106:** re-lock 1.106.6 with the three fixed releases (it accepts
-  them), then 1.106.12 or later from 2026-11-27. That brings the `/key/info`
-  fix (behind the portal here) and lifts the filelock cap, which clears the 13
-  accepted filelock ids.
-- **Move to 1.108.x (1.108.5+):** fixes `ollama_chat/` streams giving every
-  parallel tool call index 0, so clients ran only the first call. Never
-  backported to 1.106. A feature reason, so it bends R35; needs a retest of the
-  wake hook and MCP. 1.109 adds more MCP fixes, a chat page and
-  `LITELLM_OFFLINE_MODE`, with five action items. 1.110 is not worth it yet.
+**Do:** upgrade, after asking (its migrations are one-way, the undo is a
+restore). Then the tier-3 checks run; also owed: T-M-11 (sign-in and grants
+changed in 1.108.0), the wake checks, a chat with two parallel tool calls
+through `ollama_chat/`, embeddings.
 
 ## Tests
 
