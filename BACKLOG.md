@@ -45,31 +45,10 @@ T-M-11 passed.
 
 ## Tests
 
-### T-P-3 · backup and restore keep the settings and the servers
-
-`todo` `playtest` `filed 2026-12-04`
-
-Owed since `scripts/_common.sh`, `scripts/remove`, `manifest.toml` and the
-settings changed after its last result (the AI server's key, F-W-3, among
-them). Disruptive: ask first.
-
-**Last:** 2026-11-24 at `a292199`, on 0.4.0~ynh1: backup, remove, restore: 147 s down; the 26 settings identical but the order of two permission URL lists, `whoopy.env`, `wake.env` and `settings.json` identical; both services up, `docs`, `web`, `whoopy` with their ids and key modes; from outside `/mcp/web` 2 tools, `/mcp/docs` 7, `/mcp/whoopy` 403; from the LAN 2, 7, 3; `/v1/models` 200; embeddings 768 dimensions
-
-**Check:** the skill's T-P-3; record it with `checks.py pass backup-restore`.
-
-### T-M-10 · the open MCP servers from outside the LAN
-
-`todo` `playtest` `filed 2026-12-04`
-
-Owed since `conf/nginx.conf`, `whoopy/src/serve.rs` and `settings.rs`
-changed after its last result. Needs a machine outside the LAN.
-
-**Last:** 2026-11-24 at `a292199`, on 0.4.0~ynh1, `web` and `docs` open: from the off-site backup server `/mcp/web` and `/mcp/docs` 401 without a key and list 2 and 7 tools with the master key; `/mcp/whoopy` 403 until its box was ticked, 403 again once unticked; every other `/mcp` form 403; `/v1/models` 200
-
-**Check:** the skill's T-M-10; record it with `checks.py pass mcp-open`.
-
 ## Closed
 
+- `T-P-3` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
+- `T-M-10` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3 from the off-site backup server, `web` and `docs` open: `/mcp/web` and `/mcp/docs` 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; the 13 other `/mcp` forms 403; `/v1/models` 200
 - `T-M-11` done `playtest` 2026-12-04 at `07227fd` · 0.6.0~ynh3 on LiteLLM 1.108.24, in a browser on the daemon's loopback port with LiteLLM's own sign-in: signed out it asks to sign in, no form; signed in the five servers listed, `whoopy` from the package; `tm11check` added, 4 tools at `/mcp/tm11check` with a key, 401 without; removed, gone from the list and refused by the gateway
 - `T-P-1` done 2026-12-04 · automated as the check `access`, run after each install or upgrade: the API's key, the management routes sent to the portal, every MCP server's 401; the migrations at first start are not probed
 - `T-M-8` done 2026-12-04 · automated as the check `access`: `/mcp/whoopy` lists its four tools with a key and `whoopy-status` answers; `whoopy-wake` is not called, as it would wake the AI server
