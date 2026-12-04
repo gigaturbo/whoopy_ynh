@@ -21,7 +21,7 @@ whoopy_default_settings() {
     # the operation log, not yunohost-cli.log.
     set +o xtrace
 
-    # The AI server's proxy's key, set in the panel; none for Ollama alone.
+    # The key of a proxy in front of Ollama, set in the panel; none for Ollama alone.
     ynh_app_setting_set_default --key=ollama_key --value=""
 
     # Generated once. The salt key must never change: it encrypts the
@@ -194,7 +194,7 @@ whoopy_configure() {
     whoopy_firewall
 
     yunohost service add "$app" --description="Whoopy, the AI gateway (LiteLLM)"
-    yunohost service add "$app-wake" --description="Whoopy, wakes the AI server"
+    yunohost service add "$app-wake" --description="Whoopy, wakes the Ollama server"
 }
 
 # The nginx `allow` lines for the MCP routes, from a space-separated list of

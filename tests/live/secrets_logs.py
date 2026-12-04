@@ -3,7 +3,7 @@ Run from the project root on the server, with passwordless sudo:
 
     python3 -I tests/live/secrets_logs.py
 
-The defaults in _common.sh, the master key button and the AI server's key
+The defaults in _common.sh, the master key button and the proxy's key
 run untraced; with tracing on, YunoHost writes the values to
 yunohost-cli.log, whose redaction covers the operation log only. The secrets
 go to a mode-600 file for grep, never onto a command line.

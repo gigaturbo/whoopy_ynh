@@ -1,4 +1,4 @@
-//! The AI server: its HTTP API and its Wake-on-LAN packet.
+//! The Ollama server: its HTTP API and its Wake-on-LAN packet.
 
 use std::{
     io,

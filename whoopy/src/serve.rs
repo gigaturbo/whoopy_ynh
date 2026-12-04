@@ -233,7 +233,7 @@ async fn require_root(ConnectInfo(peer): ConnectInfo<Peer>, req: Request, next: 
 }
 
 /// A browser sends a custom header only from a script on the same origin:
-/// a form on another site cannot wake the desktop with the admin's session.
+/// a form on another site cannot wake the Ollama server with the admin's session.
 fn from_page(headers: &HeaderMap) -> bool {
     headers.get("x-whoopy").is_some_and(|v| v == "1")
 }

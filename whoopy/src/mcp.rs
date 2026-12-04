@@ -1,5 +1,5 @@
 //! The MCP tools. None takes an argument and none changes a setting: a
-//! steered model can wake the desktop, which a chat request does anyway, and
+//! steered model can wake the Ollama server, which a chat request does anyway, and
 //! read model names and the wake settings. Changing them is the page's and
 //! the CLI's.
 
@@ -25,7 +25,7 @@ fn text(s: String) -> Result<CallToolResult, ErrorData> {
 #[tool_router]
 impl Tools {
     #[tool(
-        description = "Wake the AI server (the machine that runs the local models) \
+        description = "Wake the Ollama server (the machine that runs the local models) \
         and wait until it answers, up to the configured timeout. Chat requests to a local \
         model already wake it; use this to wake it ahead of time."
     )]
@@ -33,18 +33,18 @@ impl Tools {
         let out = self.waker.ensure_awake(true).await;
         if out.ok {
             return text(format!(
-                "The AI server is awake (waited {} s).",
+                "The Ollama server is awake (waited {} s).",
                 out.seconds
             ));
         }
         Ok(CallToolResult::error(vec![ContentBlock::text(format!(
-            "The AI server did not wake: {}.",
+            "The Ollama server did not wake: {}.",
             out.reason
         ))]))
     }
 
     #[tool(
-        description = "Tell whether the AI server is awake, which models it has in \
+        description = "Tell whether the Ollama server is awake, which models it has in \
         memory, and how the last wake went. Never wakes it."
     )]
     async fn status(&self) -> Result<CallToolResult, ErrorData> {
@@ -65,18 +65,18 @@ impl Tools {
     }
 
     #[tool(
-        description = "List the models installed on the AI server. Never wakes it: \
+        description = "List the models installed on the Ollama server. Never wakes it: \
         while it sleeps, the list is unavailable."
     )]
     async fn models(&self) -> Result<CallToolResult, ErrorData> {
         match self.waker.machine().installed().await {
             Some(models) => text(models.join("\n")),
-            None => text("The AI server is asleep or unreachable; use wake first.".into()),
+            None => text("The Ollama server is asleep or unreachable; use wake first.".into()),
         }
     }
 
     #[tool(
-        description = "Show the wake settings: whether requests wake the AI server, \
+        description = "Show the wake settings: whether requests wake the Ollama server, \
         its MAC and broadcast address, the wake timeout, how long a model stays loaded, \
         and the MCP servers open from the internet. Read-only."
     )]
@@ -93,7 +93,7 @@ pub fn describe(s: &Settings) -> String {
     };
     [
         format!(
-            "Requests wake the AI server: {}",
+            "Requests wake the Ollama server: {}",
             if s.wol_enabled { "yes" } else { "no" }
         ),
         format!("MAC address: {}", or_none(&s.wol_mac, "none")),

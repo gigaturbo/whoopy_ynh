@@ -1,14 +1,14 @@
 # BACKLOG
 
 A first install on the server, proven end to end: a token reaches a model on
-the sleeping desktop through its domain, and nothing is downloaded at
+the sleeping Ollama server through its domain, and nothing is downloaded at
 runtime.
 
 ## Categories
 
 | Letter | Covers |
 |---|---|
-| `W` | Waking the AI server |
+| `W` | Waking the Ollama server |
 | `P` | The packaging, the lifecycle scripts and the config panel |
 | `M` | The MCP server Whoopy publishes, and the other MCP servers it lists |
 
@@ -35,7 +35,7 @@ MCP path parsing, the sign-in cookie, the OpenAI listing, the partial update.
 No new route under `/v1` or `/mcp` on the proxy.
 
 Upgraded 2026-12-04: seven migrations applied, no error in the journal;
-`access`, `mcp-gate`, `portal` passed. With the AI server awake: two parallel
+`access`, `mcp-gate`, `portal` passed. With the Ollama server awake: two parallel
 tool calls (Paris, Lyon) through `ollama_chat/` and `ollama/`, embeddings
 768 dimensions through `ollama-embed/` and `docs-embed`.
 

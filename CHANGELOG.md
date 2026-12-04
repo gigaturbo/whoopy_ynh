@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.6.0~ynh3 (unreleased)
+## 0.6.1~ynh1 (unreleased)
+
+- [x] **DOC** the page, the CLI, the MCP tools and the docs call the woken machine the Ollama server, and a proxy in front of Ollama a proxy; Speaches is added by its own address
+
+## 0.6.0~ynh3 (2026-12-04)
 
 - [x] **PKG** LiteLLM 1.108.24, the LTS line, with the fixed dnspython, oauthlib and opentelemetry-api; parallel tool calls through `ollama_chat/` keep their own index
 

@@ -40,7 +40,7 @@ server's name and a `-` in front of the name the app gives it. The tables
 below use that full name. Each app's own documentation uses the bare name
 (`read_file` there is `docs-read_file` here).
 
-## The AI server (`/mcp/whoopy`)
+## The Ollama server (`/mcp/whoopy`)
 
 Published by the package. Who may use it (every key, granted keys, or
 nobody) is the config panel's
@@ -78,7 +78,7 @@ first. Both work from the LAN ranges only.
   removing and re-adding it would lose them.
 
 It is then served at `/mcp/<name>`, its tools named `<server>-<tool>`. A
-server that runs on the AI server does not wake it: only `/mcp/whoopy`
+server that runs on the Ollama server does not wake it: only `/mcp/whoopy`
 does.
 
 ### From the command line

@@ -1,4 +1,4 @@
-"""Have the AI server woken before LiteLLM sends it a request.
+"""Have the Ollama server woken before LiteLLM sends it a request.
 
 Loaded by LiteLLM from `litellm_settings.callbacks` ("whoopy_wake.handler"),
 from the directory of config.yaml. The waking itself is done by the wake
@@ -9,8 +9,8 @@ on the status page) and the timers.
 
 From the service environment:
 
-    WHOOPY_OLLAMA_URL       Ollama's address, or the AI server's proxy's prefix
-                            in front of it; its host is the AI server
+    WHOOPY_OLLAMA_URL       Ollama's address, or a proxy's prefix
+                            in front of it; its host is the Ollama server
     WHOOPY_OLLAMA_KEY       the proxy's key, sent as Bearer ("none": no key)
     WHOOPY_SOCKET           the daemon's socket (default /run/whoopy/wake.sock)
 
@@ -18,7 +18,7 @@ Two entry points, because LiteLLM has two request paths:
 - model calls go through the router, which hands `async_pre_call_check` the
   deployment it picked. Only a deployment whose api_base is on the AI
   server's host wakes: Ollama, and any database model there, such as
-  `froaky-speaches/*` through froaky.
+  a Speaches server on the same machine.
 - a tool call reaches `async_pre_call_hook` as call_type "call_mcp_tool",
   and wakes only for a server in WAKE_MCP_SERVERS.
 
@@ -73,7 +73,7 @@ WAIT_S = 540 + 10
 OLLAMA_ROUTES = ("ollama/", "ollama-embed/")
 KEEP_ALIVE_TTL = 10.0
 
-# The `mcp_servers` names in config.yaml that run on the AI server; none
+# The `mcp_servers` names in config.yaml that run on the Ollama server; none
 # today. A server on this host, whoopy or any other, must never be listed.
 WAKE_MCP_SERVERS: set[str] = set()
 
@@ -84,7 +84,7 @@ log = logging.getLogger("whoopy_wake")
 litellm.models_by_provider["ollama"] = []
 
 # The api_base of config.yaml's ollama-embed/* route. Matched exactly: other
-# openai/ models on the AI server's host, such as froaky-speaches/*, keep
+# openai/ models on the Ollama server's host, such as a Speaches server, keep
 # LiteLLM's own listing.
 EMBED_BASE = f"{OLLAMA_URL}/v1"
 # The embedding models, as ollama/<name>; None when /api/tags last failed.
@@ -164,7 +164,7 @@ class WakeOnLan(CustomLogger):
         try:
             resp = await self._client.post("/ensure")
         except httpx.TimeoutException:
-            return f"The AI server did not answer within {int(WAIT_S)} s."
+            return f"The Ollama server did not answer within {int(WAIT_S)} s."
         except httpx.TransportError as err:
             # Daemon down or restarting: let the request through. If Ollama
             # is awake it answers; if not, the client gets the connection error.
@@ -176,7 +176,7 @@ class WakeOnLan(CustomLogger):
             reason = resp.json().get("reason") or "no reason given"
         except ValueError:
             reason = f"HTTP {resp.status_code}"
-        return f"The AI server did not wake: {reason}."
+        return f"The Ollama server did not wake: {reason}."
 
     async def async_pre_call_check(self, deployment, parent_otel_span):
         params = deployment.get("litellm_params") or {}

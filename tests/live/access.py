@@ -7,7 +7,7 @@ Through the domain: the LLM API wants a key; the management routes send even
 a keyed request to the portal; every MCP server wants a key and is never sent
 to the portal; `/mcp/whoopy` lists its four tools and `whoopy-status`
 answers. On loopback, the daemon's MCP port wants its token. No probe wakes
-the AI server: `whoopy-wake` is listed, never called.
+the Ollama server: `whoopy-wake` is listed, never called.
 
 Run from the server, so the LAN rule lets it in: what an outside caller meets
 is T-M-10.

@@ -1,4 +1,4 @@
-//! whoopy: wakes the AI server for the Whoopy gateway.
+//! whoopy: wakes the Ollama server for the Whoopy gateway.
 //!
 //! `whoopy serve` is the daemon (whoopy-wake.service). `wake`, `status` and
 //! `settings` ask it over its socket, so every wake, from the panel or a
@@ -26,7 +26,7 @@ use hyper_util::rt::TokioIo;
 use serde_json::Value;
 
 #[derive(Parser)]
-#[command(version, about = "Wakes the AI server for the Whoopy gateway")]
+#[command(version, about = "Wakes the Ollama server for the Whoopy gateway")]
 struct Cli {
     /// The daemon's socket.
     #[arg(
@@ -44,9 +44,9 @@ struct Cli {
 enum Command {
     /// Run the daemon.
     Serve(ServeArgs),
-    /// Wake the AI server and wait until it answers.
+    /// Wake the Ollama server and wait until it answers.
     Wake,
-    /// Tell whether the AI server is awake, and how the last wake went.
+    /// Tell whether the Ollama server is awake, and how the last wake went.
     Status,
     /// Show the wake settings, or change the ones given; applied at once.
     Settings(SettingsArgs),
@@ -56,7 +56,7 @@ enum Command {
 
 #[derive(clap::Args)]
 struct SettingsArgs {
-    /// Requests wake the AI server.
+    /// Requests wake the Ollama server.
     #[arg(long, conflicts_with = "off")]
     on: bool,
     /// Requests no longer wake it; a manual wake still does.
@@ -68,7 +68,7 @@ struct SettingsArgs {
     /// Where the wake packet goes.
     #[arg(long)]
     broadcast: Option<Ipv4Addr>,
-    /// Seconds to wait for the AI server after a wake, 10 to 540.
+    /// Seconds to wait for the Ollama server after a wake, 10 to 540.
     #[arg(long)]
     timeout: Option<u64>,
     /// How long a model stays loaded after a request, e.g. 5m; "" for Ollama's own.
@@ -192,7 +192,7 @@ async fn wake(socket: &Path) -> Result<(), String> {
     let (code, body) = ask(socket, "POST", "/wake", None).await?;
     if code == 200 {
         println!(
-            "The AI server answers, {} s after the wake request.",
+            "The Ollama server answers, {} s after the wake request.",
             body["seconds"]
         );
         return Ok(());
@@ -209,9 +209,9 @@ async fn status(socket: &Path) -> Result<(), String> {
         return Err(format!("the daemon answered {code}"));
     }
     let state = match (body["up"].as_bool(), body["waking"].as_bool()) {
-        (Some(true), _) => "The AI server is awake.",
-        (_, Some(true)) => "The AI server is waking up.",
-        _ => "The AI server is asleep or unreachable.",
+        (Some(true), _) => "The Ollama server is awake.",
+        (_, Some(true)) => "The Ollama server is waking up.",
+        _ => "The Ollama server is asleep or unreachable.",
     };
     println!("{state}");
     if body["enabled"] != Value::Bool(true) {
