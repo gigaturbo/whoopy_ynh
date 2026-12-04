@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0~ynh3 (unreleased)
+
+- [x] **PKG** LiteLLM 1.108.24, the LTS line, with the fixed dnspython, oauthlib and opentelemetry-api; parallel tool calls through `ollama_chat/` keep their own index
+
 ## 0.6.0~ynh2 (2026-11-29)
 
 - [x] **FEAT** the MCP Servers tab lists the servers as a table and adds one from its own panel; the Status tab no longer shows them

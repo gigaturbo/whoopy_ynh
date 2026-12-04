@@ -2,6 +2,6 @@
 #   uv pip compile conf/requirements.in --python-version 3.11 --python-platform aarch64-unknown-linux-gnu \
 #     --generate-hashes --no-build --exclude-newer <date> \
 #     --exclude-newer-package litellm=<date> ... -o conf/requirements.txt
-litellm[proxy]==1.106.6
+litellm[proxy]==1.108.24
 # Not in the [proxy] extra; LiteLLM imports it for its database.
 prisma==0.15.0
