@@ -18,35 +18,13 @@ None open.
 
 ## Features
 
-### F-P-5 · move off LiteLLM 1.106.6
-
-`wip` `medium` `filed 2026-11-20`
-
-Re-locked to 1.108.24 on 2026-12-04 (0.6.0~ynh3, upgraded the same day), with
-dnspython 2.9.2, oauthlib 4.0.1 and opentelemetry-api 1.45.3: the
-`advisories` check passes. Chosen against the latest, 1.112.1: from 1.111.0
-LiteLLM starts Prisma's query engine itself on a random port, past
-`whoopy_prisma.py`, which the loopback table would cut from its database.
-1.106.12 lacks three fixes made in 1.108.0 only. 1.108 is LiteLLM's LTS line,
-announced until 2026-12-31. 1.108 also brings the parallel tool call fix on
-`ollama_chat/`. The patch points the hook and the docs rely on were read in
-the 1.108.24 wheel and hold: the MCP gateway test, the wildcard listing, the
-MCP path parsing, the sign-in cookie, the OpenAI listing, the partial update.
-No new route under `/v1` or `/mcp` on the proxy.
-
-Upgraded 2026-12-04: seven migrations applied, no error in the journal;
-`access`, `mcp-gate`, `portal` passed. With the Ollama server awake: two parallel
-tool calls (Paris, Lyon) through `ollama_chat/` and `ollama/`, embeddings
-768 dimensions through `ollama-embed/` and `docs-embed`.
-
-T-M-11 passed.
-
-**Do:** a wake from asleep through the hook (`tests/wake-playtest.sh`) on the new LiteLLM.
+None open.
 
 ## Tests
 
 ## Closed
 
+- `F-P-5` done 2026-12-04 · LiteLLM 1.108.24, its LTS line, with fixed dnspython, oauthlib and opentelemetry-api (0.6.0~ynh3, upgraded 2026-12-04): seven migrations, `access`, `mcp-gate`, `portal` and T-M-11 passed, parallel tool calls and embeddings through every route; not 1.111+, which starts Prisma's engine on a random port past `whoopy_prisma.py`; the wake playtest from asleep passed T-P-4, T-W-1 (chat 200 in 26 s, one resume) and T-W-2
 - `T-P-3` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
 - `T-M-10` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3 from the off-site backup server, `web` and `docs` open: `/mcp/web` and `/mcp/docs` 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; the 13 other `/mcp` forms 403; `/v1/models` 200
 - `T-M-11` done `playtest` 2026-12-04 at `07227fd` · 0.6.0~ynh3 on LiteLLM 1.108.24, in a browser on the daemon's loopback port with LiteLLM's own sign-in: signed out it asks to sign in, no form; signed in the five servers listed, `whoopy` from the package; `tm11check` added, 4 tools at `/mcp/tm11check` with a key, 401 without; removed, gone from the list and refused by the gateway
