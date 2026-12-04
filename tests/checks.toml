@@ -1,0 +1,120 @@
+# The project's checks, run and tracked by
+# ~/.claude/skills/testing/tools/checks.py (see its docstring).
+# Tier 1 runs before each commit, tier 2 before each push, tier 3 after each
+# install or upgrade on the server, tier 4 by hand from the recipe in whoopy-kb.
+# A check is due when a file it covers changes, comments aside.
+
+# Tier 1: no build, no network, no install.
+
+[check.unit]
+tier = 1
+run = "cd whoopy && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test"
+covers = ["whoopy/src/**", "whoopy/Cargo.*", "whoopy/rust-toolchain.toml"]
+
+[check.scripts]
+tier = 1
+run = "set -e; for f in scripts/* tests/*.sh; do bash -n \"$f\"; done; echo every script parses"
+covers = ["scripts/*", "tests/*.sh"]
+
+[check.hooks]
+tier = 1
+run = "set -e; for f in conf/whoopy_*.py; do python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' \"$f\"; done; echo every hook parses"
+covers = ["conf/whoopy_*.py"]
+
+[check.panel]
+tier = 1
+run = "python3 -I tests/check_panel.py"
+covers = ["config_panel.toml"]
+
+# Tier 2: the network.
+
+[check.audit]
+tier = 2
+run = "cd whoopy && cargo audit"
+covers = ["whoopy/Cargo.lock"]
+
+[check.advisories]
+tier = 2
+run = "~/Documentation/bin/check-whoopy-advisories.sh conf/requirements.txt"
+covers = ["conf/requirements.txt"]
+
+# Tier 3: the installed app, read-only.
+
+[check.access]
+tier = 3
+id = "T-P-1"
+run = "python3 -I tests/live/access.py"
+# conf.json holds every app's permissions: any permission change makes it due.
+covers = ["installed:/etc/nginx/conf.d/*.d/whoopy.conf", "installed:/etc/ssowat/conf.json",
+          "installed:/var/www/whoopy/bin/whoopy", "installed:/var/www/whoopy/config/config.yaml",
+          "conf/nginx.conf", "conf/config.yaml", "manifest.toml", "whoopy/src/mcp.rs",
+          "tests/live/_live.py"]
+
+[check.sandbox]
+tier = 3
+id = "T-P-2"
+run = "python3 -I tests/live/sandbox.py"
+covers = ["installed:/etc/systemd/system/whoopy*.service", "installed:/etc/nftables.d/whoopy.conf",
+          "conf/*.service", "conf/nftables.conf", "conf/whoopy_prisma.py", "scripts/_common.sh",
+          "config_panel.toml", "scripts/config", "tests/live/_live.py"]
+
+[check.secrets-logs]
+tier = 3
+run = "python3 -I tests/live/secrets_logs.py"
+covers = ["scripts/*", "config_panel.toml", "conf/app.env", "conf/wake.env", "tests/live/_live.py"]
+
+[check.mcp-gate]
+tier = 3
+run = "python3 -I tests/live/mcp_gate.py"
+covers = ["installed:/var/www/whoopy/config/whoopy_wake.py", "conf/whoopy_wake.py",
+          "conf/requirements.txt", "tests/live/_live.py"]
+
+[check.portal]
+tier = 3
+run = "PLAYWRIGHT_BROWSERS_PATH=/var/cache/ms-playwright uv run -q --no-project --with playwright==1.62.0 python -I tests/live/portal.py"
+# conf.json holds every app's permissions: any permission change makes it due.
+covers = ["installed:/etc/nginx/conf.d/*.d/whoopy.conf", "installed:/etc/ssowat/conf.json",
+          "conf/nginx.conf", "manifest.toml"]
+
+# Tier 4: by hand, from the recipe of the same id in whoopy-kb.
+# Record a pass with: checks.py pass <name> "<result line>"
+# T-W-1, T-W-2 and T-P-4 run together by tests/wake-playtest.sh.
+
+[check.wake-page]
+tier = 4
+id = "T-P-4"
+covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
+          "conf/wake.service", "conf/wake.env", "tests/wake-playtest.sh"]
+
+[check.wake-request]
+tier = 4
+id = "T-W-1"
+covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
+          "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env", "tests/wake-playtest.sh"]
+
+[check.wake-failed]
+tier = 4
+id = "T-W-2"
+covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
+          "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env", "tests/wake-playtest.sh"]
+
+[check.page]
+tier = 4
+id = "T-P-5"
+covers = ["conf/index.html", "conf/icons/**", "conf/nginx.conf", "whoopy/src/serve.rs"]
+
+[check.page-mcp]
+tier = 4
+id = "T-M-11"
+covers = ["conf/index.html", "conf/requirements.txt"]
+
+[check.backup-restore]
+tier = 4
+id = "T-P-3"
+disruptive = true
+covers = ["scripts/backup", "scripts/restore", "scripts/_common.sh", "manifest.toml"]
+
+[check.mcp-open]
+tier = 4
+id = "T-M-10"
+covers = ["conf/nginx.conf", "whoopy/src/serve.rs", "whoopy/src/settings.rs", "manifest.toml"]

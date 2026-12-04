@@ -2,3 +2,5 @@ __pycache__/
 whoopy/target/
 .reports/
 .claude/
+.checks.json
+.checks.json.tmp
