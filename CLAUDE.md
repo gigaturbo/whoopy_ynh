@@ -56,15 +56,22 @@ skill.
 
 ## Commands
 
-Before committing:
+The checks run themselves: tier 1 before each commit, tier 2 before each
+push (`.githooks/`), tier 3 after each install or upgrade (a Claude Code hook
+on this machine). They are declared in `tests/checks.toml`. By hand, from the
+repository root:
 
 ```bash
-for f in scripts/*; do bash -n "$f"; done
-for f in conf/whoopy_*.py; do python3 -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' "$f"; done
-(cd whoopy && cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo audit)
+git config core.hooksPath .githooks          # once per clone
+python3 ~/.claude/skills/testing/tools/checks.py status
+python3 ~/.claude/skills/testing/tools/checks.py run --stale
+python3 ~/.claude/skills/testing/tools/checks.py pass <check> "<result line>"
 ```
 
-A new binary, the wake playtests and the advisory check: see `whoopy-kb`.
+Tier 3 needs passwordless sudo and the YunoHost user `portaltest`, whose
+password is in `/root/.config/portal-test/password`.
+
+A new binary and the tier-4 recipes (the wake playtests among them): see `whoopy-kb`.
 The toolchain is rustup's, pinned by `whoopy/rust-toolchain.toml`.
 
 Set config panel values from the command line one key at a time:
