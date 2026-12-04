@@ -22,7 +22,7 @@ None open.
 
 `wip` `medium` `filed 2026-11-20`
 
-Re-locked to 1.108.24 on 2026-12-04 (0.6.0~ynh3, not yet installed), with
+Re-locked to 1.108.24 on 2026-12-04 (0.6.0~ynh3, upgraded the same day), with
 dnspython 2.9.2, oauthlib 4.0.1 and opentelemetry-api 1.45.3: the
 `advisories` check passes. Chosen against the latest, 1.112.1: from 1.111.0
 LiteLLM starts Prisma's query engine itself on a random port, past
@@ -34,10 +34,13 @@ the 1.108.24 wheel and hold: the MCP gateway test, the wildcard listing, the
 MCP path parsing, the sign-in cookie, the OpenAI listing, the partial update.
 No new route under `/v1` or `/mcp` on the proxy.
 
-**Do:** upgrade, after asking (its migrations are one-way, the undo is a
-restore). Then the tier-3 checks run; also owed: T-M-11 (sign-in and grants
-changed in 1.108.0), the wake checks, a chat with two parallel tool calls
-through `ollama_chat/`, embeddings.
+Upgraded 2026-12-04: seven migrations applied, no error in the journal;
+`access`, `mcp-gate`, `portal` passed. With the AI server awake: two parallel
+tool calls (Paris, Lyon) through `ollama_chat/` and `ollama/`, embeddings
+768 dimensions through `ollama-embed/` and `docs-embed`.
+
+**Do:** T-M-11 (sign-in and grants changed in 1.108.0); a wake from asleep
+through the hook (`tests/wake-playtest.sh`) on the new LiteLLM.
 
 ## Tests
 
@@ -64,6 +67,17 @@ changed after its last result. Needs a machine outside the LAN.
 
 **Check:** the skill's T-M-10; record it with `checks.py pass mcp-open`.
 
+### T-M-11 · the status page's MCP Servers tab as an admin
+
+`todo` `playtest` `filed 2026-11-22`
+
+Owed since `conf/requirements.txt` moved LiteLLM to 1.108.24, whose sign-in
+and MCP grants changed in 1.108.0 (F-P-5).
+
+**Last:** 2026-11-29 at `dd30238`, on 0.6.0~ynh2, through the portal as an admin: the MCP Servers tab passed, its server table and Add panel
+
+**Check:** the skill's T-M-11; record it with `checks.py pass page-mcp`.
+
 ## Closed
 
 - `T-P-1` done 2026-12-04 · automated as the check `access`, run after each install or upgrade: the API's key, the management routes sent to the portal, every MCP server's 401; the migrations at first start are not probed
@@ -77,7 +91,6 @@ changed after its last result. Needs a machine outside the LAN.
 - `T-M-2` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
 - `T-M-3` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
 - `T-M-4` dropped 2026-11-29 · moved to `cheruby-recipes-mcp_ynh` under the same id, its own app
-- `T-M-11` done `playtest` 2026-11-29 at `dd30238` · 0.6.0~ynh2 through the portal as an admin: the MCP Servers tab passed, its server table and Add panel
 - `T-P-5` done `playtest` 2026-11-29 at `dd30238` · 0.6.0~ynh2 through the portal as an admin: passed, no MCP server on the Status tab
 - `F-P-11` done 2026-11-29 · the MCP Servers tab shows the servers as a table (cards on a phone) and adds one from its own panel beside it; the Status tab no longer shows them (0.6.0~ynh2, upgraded 2026-11-29): `check_page.py` no fault at six sizes on three tabs against a stub with a package server, two added ones and an orphan open name; the Token row, Add's own message and the signed-out state driven in a browser; screenshots read; through the portal: T-P-5, T-M-11
 - `F-W-3` done 2026-11-28 · Whoopy reaches Ollama through the AI server's proxy with its model token (0.6.0~ynh1): the address carries the proxy's prefix, the key is a panel setting, embeddings go through `v1/embeddings`; the four database models on the AI server moved with it and 11434 is closed to this host. Passed: the key in no YunoHost log, `/v1/models` sorted, streamed chat, embeddings, the MCP status and models tools, the wake playtest (T-W-1, T-W-2, T-P-4), and a PhotoPrism caption (`vision run --force -s openai` on one photo, 26 s, the same text as before by its fixed seed). The page's keep_alive does not reach embedders
