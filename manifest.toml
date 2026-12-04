@@ -7,7 +7,7 @@ name = "Whoopy"
 description.en = "One authenticated AI endpoint in front of an Ollama server that sleeps, woken on demand"
 description.fr = "Un point d'accès IA authentifié devant un serveur Ollama qui dort, réveillé à la demande"
 
-version = "0.6.0~ynh3"
+version = "0.6.1~ynh1"
 
 maintainers = ["gigaturbo"]
 
@@ -66,8 +66,8 @@ ram.runtime = "1G"
     # The wake daemon and its CLI, built from whoopy/ and published as a
     # release asset of this repository: install never compiles.
     [resources.sources.whoopy]
-    arm64.url = "https://github.com/gigaturbo/whoopy_ynh/releases/download/whoopy-0.6.0/whoopy-aarch64-linux"
-    arm64.sha256 = "610ee4c3f8cf5f7f4ca55236da594fc9deffbf4fd7db512740cb16db23fae43a"
+    arm64.url = "https://github.com/gigaturbo/whoopy_ynh/releases/download/whoopy-0.6.1/whoopy-aarch64-linux"
+    arm64.sha256 = "7a262ef4c6317926ee851f35a3df0fb64944f80dbde7f9f6981705cf8f4d76cf"
     extract = false
     rename = "whoopy"
 
