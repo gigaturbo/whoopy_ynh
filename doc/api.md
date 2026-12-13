@@ -46,7 +46,7 @@ four tabs and two links out:
 
 | Name | What |
 |---|---|
-| `ollama/<name>` | every chat model the Ollama server has |
+| `ollama/<name>` | every chat model the Ollama server has, when an Ollama address is set |
 | `ollama-embed/<name>` | its embedding models, the ones Ollama marks as such |
 | `<prefix>/<id>` | the models of another server, once added (below) |
 
@@ -54,7 +54,7 @@ four tabs and two links out:
 curl https://<domain>/v1/models -H "Authorization: Bearer <key>"
 ```
 
-While the Ollama server sleeps, this lists none of its models. A listing is
+While the AI machine sleeps, this lists none of its models. A listing is
 cached for 5 minutes, so they appear up to 5 minutes after a wake.
 
 ## Calls

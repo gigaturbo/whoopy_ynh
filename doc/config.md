@@ -14,7 +14,7 @@ after install live in two places, split by who may change them.
 | Setting | Default | Effect |
 |---|---|---|
 | Wake the AI machine | off | wake it when a request arrives and it does not answer; off, requests go straight to it |
-| Address that answers once the machine is ready | empty | what tells the machine is ready, e.g. `http://<host>:8080/v1/models` for llama.cpp; its host is the machine requests wake. Suggested from the servers LiteLLM knows. Empty: the Ollama address's `/api/version` |
+| Address that answers once the machine is ready | empty | what tells the machine is ready, e.g. `http://<host>:8080/v1/models` for llama.cpp; its host is the machine requests wake. Suggested from the servers LiteLLM knows. Empty: the Ollama address's `/api/version`; with no Ollama address, needed to wake the machine |
 | MAC address | empty | its card with Wake-on-LAN enabled; needed to switch the wake on |
 | Broadcast address | `255.255.255.255` | where the wake packet goes; the subnet's own broadcast if the server has several networks |
 | Seconds to wait | `90` | 10 to 540; past it the request fails with a 503 |
@@ -51,14 +51,14 @@ sudo yunohost app config set whoopy main.access.lan_ranges -v "<ranges>"
 |---|---|
 | Domain | where Whoopy answers, at its root |
 | Who may open the status page | the group behind the portal for `/`, default `admins` |
-| Ollama server address | Ollama's own address, e.g. `http://192.168.1.10:11434`, or a proxy in front of Ollama with the prefix it puts Ollama under, e.g. `http://192.168.1.10:8080/ollama` |
+| Ollama server address | Ollama's own address, e.g. `http://192.168.1.10:11434`, or a proxy in front of Ollama with the prefix it puts Ollama under, e.g. `http://192.168.1.10:8080/ollama`. Empty if none: other servers are added on the Providers tab |
 | Admin password | LiteLLM's admin page, user `admin` |
 
 ## Ollama server
 
 | Key | Default | Effect |
 |---|---|---|
-| `main.ollama.ollama_url` | set at install | Where Whoopy reaches Ollama: its own address, or a proxy in front of it and its prefix. No trailing slash. With outbound set to local networks, a private address. |
+| `main.ollama.ollama_url` | set at install | Where Whoopy reaches Ollama: its own address, or a proxy in front of it and its prefix. No trailing slash. With outbound set to local networks, a private address. Empty: no `ollama/` and `ollama-embed/` models. |
 | `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to that address. Never shown; leave empty to keep it, type `none` to remove it. Ollama alone needs none. |
 
 Through a proxy, it must pass on Ollama's own `api/chat`, `api/embed`,

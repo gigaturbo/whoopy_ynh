@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0~ynh1 (unreleased)
+
+- [x] **FEAT** the Ollama address is optional: left empty, there are no `ollama/` models, other servers are added on the Providers tab, and the AI machine is the check address alone; the page says when none is set (F-W-5)
+
 ## 0.7.0~ynh2 (2026-12-13)
 
 - [x] **FIX** the Providers tab lists one row per server: a `<prefix>/*` server showed one row per model, and Remove on any of them removed the whole server

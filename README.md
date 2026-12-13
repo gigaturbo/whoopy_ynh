@@ -2,20 +2,20 @@
 
 # Whoopy, an AI gateway for YunoHost
 
-One authenticated API for the models of an Ollama server on your local
-network, and of any other model server you add. Whoopy wraps the
-[LiteLLM](https://github.com/BerriAI/litellm) proxy, and can wake the Ollama
-server by Wake-on-LAN when a request needs it.
+One authenticated API for the model servers on your local network: Ollama,
+llama.cpp, vLLM, LM Studio or any OpenAI-style one. Whoopy wraps the
+[LiteLLM](https://github.com/BerriAI/litellm) proxy, and can wake the machine
+they run on by Wake-on-LAN when a request needs it.
 
 ## Features
 
 - **An OpenAI-style API** at `/v1` (chat, completions, embeddings, models),
   plus Anthropic-style `/v1/messages`, with keys made in LiteLLM's admin page.
-- **Ollama's models by name**: chat models as `ollama/<name>`, embedding
-  models as `ollama-embed/<name>`.
+- **Ollama's models by name**, if you give an Ollama address: chat models as
+  `ollama/<name>`, embedding models as `ollama-embed/<name>`.
 - **Other model servers** with an OpenAI-style API (llama.cpp, vLLM, LM
   Studio, Speaches), added on the status page's Providers tab.
-- **Optional Wake-on-LAN**: a request for a sleeping Ollama server waits while
+- **Optional Wake-on-LAN**: a request for a sleeping AI machine waits while
   it wakes. Requests arriving together share one wake.
 - **A status page** at `/`: is the AI machine asleep, starting or ready, a
   Wake button, the model servers, the wake settings, and links to LiteLLM's
@@ -23,13 +23,14 @@ server by Wake-on-LAN when a request needs it.
 - **Confined by default**: no internet access, root-owned code, a pinned and
   hash-checked LiteLLM.
 - **Optional MCP servers** for AI clients, local network only by default: the
-  Ollama server's own tools at `/mcp/whoopy`, and any other MCP server you add.
+  AI machine's wake and status tools at `/mcp/whoopy`, and any other MCP server you add.
 
 ## Install
 
 Needs YunoHost 12.1 or later on arm64, network access during install, upgrade
-and restore, and an Ollama server on the local network. Wake-on-LAN on its
-network card is needed only to wake it.
+and restore, and a model server on the local network: Ollama, or any server
+with an OpenAI-style API. Wake-on-LAN on its machine's network card is needed
+only to wake it.
 
 ```bash
 sudo yunohost app install https://github.com/gigaturbo/whoopy_ynh

@@ -49,6 +49,17 @@ tools; the check address is then set by hand.
 
 ## Tests
 
+### T-P-7 · a fresh install without an Ollama address
+
+`todo` `playtest` `filed 2026-12-13`
+
+Install with the Ollama address left empty: no `ollama/` routes, the first
+steps shown for that case, the page's "No AI machine is set", a model server
+added on the Providers tab and called. Not run here: the package is single
+instance and this server runs the live one.
+
+**Do:** the recipe in `whoopy-kb`.
+
 ### T-P-5 · the status page through the domain
 
 `todo` `playtest`

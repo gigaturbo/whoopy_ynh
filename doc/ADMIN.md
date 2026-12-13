@@ -1,4 +1,4 @@
-Whoopy is one authenticated API at https://__DOMAIN__/v1 for the models of your Ollama server, and for any other model server you add. Waking the Ollama server by Wake-on-LAN is optional.
+Whoopy is one authenticated API at https://__DOMAIN__/v1 for your model servers: Ollama{% if not ollama_url %} (none set here){% endif %}, and any OpenAI-style server you add. Waking the AI machine by Wake-on-LAN is optional.
 
 ## Where each setting lives
 
