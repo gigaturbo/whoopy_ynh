@@ -4,7 +4,8 @@ Whoopy is one authenticated API at https://__DOMAIN__/v1 for the models of your 
 
 | What | Where | Who |
 |---|---|---|
-| Waking the Ollama server, its MAC, the wait, how long a model stays loaded | https://__DOMAIN__/, Config tab | the group allowed on the status page |
+| Waking the AI machine, the address that tells it is ready, its MAC, the wait, how long a model stays loaded | https://__DOMAIN__/, Config tab | the group allowed on the status page |
+| Other model servers (llama.cpp, vLLM, LM Studio) | https://__DOMAIN__/, Providers tab | the same group, signed in to LiteLLM's admin page |
 | MCP servers, and which answer from the internet | https://__DOMAIN__/, MCP Servers tab | the same group, signed in to LiteLLM's admin page |
 | The Ollama address and its proxy key, network access, the admin password, the master key | this app's Configuration panel | YunoHost admins |
 | Keys, users, models of other servers, spending limits | https://__DOMAIN__/ui/ | LiteLLM's admin login |
@@ -21,7 +22,7 @@ Replace it with the Configuration panel's "Replace the master key" button. Keys 
 
 ## Everyday commands
 
-Is the Ollama server awake, and how did the last wake go:
+Is the AI machine awake, and how did the last wake go:
 
 ```bash
 sudo /var/www/whoopy/bin/whoopy status
@@ -38,6 +39,7 @@ Show the wake settings, or change some (see the [configuration](https://github.c
 ```bash
 sudo /var/www/whoopy/bin/whoopy settings
 sudo /var/www/whoopy/bin/whoopy settings --on --mac aa:bb:cc:dd:ee:ff
+sudo /var/www/whoopy/bin/whoopy settings --check http://192.168.1.20:8080/v1/models
 ```
 
 List the MCP servers:
@@ -54,7 +56,7 @@ sudo journalctl -u whoopy -u whoopy-wake --since "1 hour ago"
 
 ## Other model servers
 
-Any server with an OpenAI-style API (llama.cpp, vLLM, LM Studio, Speaches) is added in https://__DOMAIN__/ui/, Models. See [models](https://github.com/gigaturbo/whoopy_ynh/blob/main/doc/api.md#other-model-servers).
+Any server with an OpenAI-style API (llama.cpp, vLLM, LM Studio, Speaches) is added on the status page's Providers tab, or in https://__DOMAIN__/ui/, Models. See [models](https://github.com/gigaturbo/whoopy_ynh/blob/main/doc/api.md#other-model-servers).
 
 ## MCP servers
 

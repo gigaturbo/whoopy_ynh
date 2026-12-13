@@ -12,8 +12,8 @@
      permission. Its calls: GET /whoopy/status, POST /whoopy/wake, and
      GET and POST /whoopy/settings; the daemon requires the header X-Whoopy: 1
      on each POST.
-     The MCP servers section calls LiteLLM's /v1/mcp/server straight from the
-     browser, with the key inside LiteLLM's sign-in cookie `token` (a JWT,
+     The Providers and MCP Servers tabs call LiteLLM's /model/* and
+     /v1/mcp/server straight from the browser, with the key inside LiteLLM's sign-in cookie `token` (a JWT,
      its `key` claim) as Bearer, as its dashboard does: the daemon never sees
      a key or a server's token.
      The look is the pokestyle-ui skill's: its layout.md CSS, then this page's
@@ -106,7 +106,7 @@ td{overflow-wrap:anywhere}
 @media (min-width:75em){
   .panels{align-items:start}
   .panel.span2{grid-column:span 2}
-  .panels:not([data-tab=mcp-servers]){max-width:60em}}
+  .panels:not([data-tab=mcp-servers]):not([data-tab=providers]){max-width:60em}}
 .state{display:flex;align-items:center;gap:var(--s-3);font:600 1.35rem Fredoka,system-ui,sans-serif}
 .dot{width:14px;height:14px;border-radius:50%;background:var(--muted);flex:none}
 .dot.up{background:var(--ok)}
@@ -128,13 +128,15 @@ form button{justify-self:start}
 label.check{display:flex;align-items:center;gap:var(--s-2);min-height:44px;cursor:pointer}
 input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:none;
   accent-color:var(--main);cursor:pointer}
-#mcp-list td{vertical-align:middle}
-#mcp-list strong{font-family:ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
-#mcp-list .url{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
-#mcp-list .note{color:var(--muted);font-size:.9rem}
-#mcp-list label.check{font-size:.9rem}
-#mcp-list .actions{display:flex;flex-wrap:wrap;gap:var(--s-3)}
-#mcp-list tr[hidden]{display:none}
+tbody td{vertical-align:middle}
+tbody strong{font-family:ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
+tbody .url{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+tbody .note{color:var(--muted);font-size:.9rem}
+tbody label.check{font-size:.9rem}
+.actions{display:flex;flex-wrap:wrap;gap:var(--s-3)}
+tbody tr[hidden]{display:none}
+.warn-text{color:var(--warn)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -145,6 +147,7 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
 </header>
 <nav class="tabs" aria-label="Sections">
   <a href="#status" data-tab="status">Status</a>
+  <a href="#providers" data-tab="providers">Providers</a>
   <a href="#mcp-servers" data-tab="mcp-servers">MCP Servers</a>
   <a href="#config" data-tab="config">Config</a>
   <a class="ext" href="/ui/" target="_blank" rel="noopener">LiteLLM Admin<svg class="ext-icon"
@@ -158,14 +161,48 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
 </nav>
 <main class="panels">
   <section class="panel" data-panel="status" aria-live="polite">
-    <h2>Ollama server</h2>
+    <h2>AI machine</h2>
     <div class="state"><span id="dot" class="dot"></span><span id="state">Checking…</span></div>
     <dl>
+      <dt>Checked at</dt><dd id="check" class="mono">…</dd>
       <dt>Requests</dt><dd id="enabled">…</dd>
-      <dt>Last wake</dt><dd id="last">…</dd>
+      <dt class="can-wake">Last wake</dt><dd class="can-wake" id="last">…</dd>
     </dl>
-    <button id="wake" class="main" type="button">Wake</button>
+    <button id="wake" class="main can-wake" type="button">Wake</button>
+    <p id="no-mac" class="hint" hidden>To wake it from here, save its MAC address on the
+      <a href="#config">Config</a> tab.</p>
     <p id="message" class="msg"></p>
+  </section>
+  <section class="panel span2" data-panel="providers" hidden>
+    <h2>Model servers</h2>
+    <div class="scroll"><table class="cards" id="prov-table" hidden>
+      <thead><tr><th>Models</th><th>Address</th><th>Actions</th></tr></thead>
+      <tbody id="prov-list"></tbody>
+    </table></div>
+    <p id="prov-message" class="msg" role="status"></p>
+    <p class="hint">Each server's models are listed at /v1/models under its prefix,
+      e.g. llama/&lt;model id&gt;. A server on the AI machine wakes it when a request
+      needs it. Prices, limits and single models are in the
+      <a href="/ui/" target="_blank" rel="noopener">admin page<svg class="ext-icon"
+      viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="square" stroke-linejoin="miter"><path d="M7 3H3v10h10V9"/><path d="M9 2h5v5M14 2 7 9"/></svg><span
+      class="sr">(opens in a new tab)</span></a> (Models).</p>
+  </section>
+  <section class="panel" data-panel="providers" hidden>
+    <h2>Add a server</h2>
+    <form id="prov-add" hidden>
+      <label class="row"><span>Prefix of its models</span>
+        <input type="text" name="prefix" required pattern="[a-z0-9][a-z0-9\-]{0,31}"
+               title="Lower-case letters, digits and -" placeholder="llama" autocomplete="off"></label>
+      <label class="row"><span>OpenAI-style address, llama.cpp, vLLM or LM Studio</span>
+        <input type="url" name="url" required placeholder="http://192.168.1.20:8080/v1"></label>
+      <label class="row"><span>API key, empty if it asks for none</span>
+        <input type="password" name="key" autocomplete="off"></label>
+      <p id="prov-loopback" class="warn-text" hidden>A server on this machine: add its port to the
+        loopback ports in the YunoHost config panel, or Whoopy cannot reach it.</p>
+      <button type="submit" class="main">Add</button>
+    </form>
+    <p id="prov-add-message" class="msg" role="status"></p>
   </section>
   <section class="panel span2" data-panel="mcp-servers" id="mcp" hidden>
     <h2>MCP servers</h2>
@@ -202,13 +239,16 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
     <h2>Wake settings</h2>
     <form id="set-form" hidden>
       <label class="check"><input type="checkbox" name="wol_enabled">
-        Wake the Ollama server when a request needs it</label>
+        Wake the AI machine when a request needs it</label>
+      <label class="row"><span>Address that answers once the machine is ready; empty: the Ollama address</span>
+        <input type="url" name="check_url" list="check-suggestions" autocomplete="off"></label>
+      <datalist id="check-suggestions"></datalist>
       <label class="row"><span>MAC address of its network card, the one with Wake-on-LAN on</span>
         <input type="text" name="wol_mac" placeholder="aa:bb:cc:dd:ee:ff" autocomplete="off"
                pattern="([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}"></label>
       <label class="row"><span>Broadcast address for the wake packet</span>
         <input type="text" name="wol_broadcast" required placeholder="255.255.255.255"></label>
-      <label class="row"><span>Seconds to wait for the Ollama server after a wake, 10 to 540</span>
+      <label class="row"><span>Seconds to wait for the AI machine after a wake, 10 to 540</span>
         <input type="number" name="wake_timeout_s" required min="10" max="540"></label>
       <label class="row"><span>How long a model stays loaded after a request, e.g. 5m; empty: Ollama's own</span>
         <input type="text" name="keep_alive" pattern="[0-9]+[smh]" autocomplete="off"></label>
@@ -221,6 +261,8 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;min-height:0;margin:0;flex:non
 "use strict";
 const $ = (id) => document.getElementById(id);
 let wakeRunning = false;
+// The check address in use, from the last status.
+let checkDefault = "";
 // True while the message is one refresh() set, so only refresh() clears it.
 let statusMessage = false;
 
@@ -238,23 +280,32 @@ function chip(word, cls) {
   $("chip").className = `chip ${cls}`;
 }
 
+// Without a saved MAC nothing here can wake the machine: the words say
+// whether it answers, and Wake and the last wake are hidden.
 function show(st) {
-  const state = st.up ? "up" : st.waking ? "waking" : "down";
-  $("dot").className = `dot ${state}`;
-  chip(...{ up: ["awake", "ok"], waking: ["waking", "warn"], down: ["asleep", ""] }[state]);
-  $("state").textContent = {
-    up: "The Ollama server is awake",
-    waking: "The Ollama server is waking up",
-    down: "The Ollama server is asleep",
-  }[state];
+  const state = st.state === "up" ? "up" : st.waking ? "waking" : st.state;
+  $("dot").className = `dot ${state === "starting" ? "waking" : state}`;
+  const words = st.can_wake
+    ? { up: ["awake", "ok", "awake"], waking: ["waking", "warn", "waking up"],
+        starting: ["starting", "warn", "on, its server is starting"], down: ["asleep", "", "asleep"] }
+    : { up: ["reachable", "ok", "reachable"], waking: ["waking", "warn", "waking up"],
+        starting: ["starting", "warn", "on, its server is starting"], down: ["not reachable", "", "not reachable"] };
+  const [word, cls, sentence] = words[state] || words.down;
+  chip(word, cls);
+  $("state").textContent = `The AI machine is ${sentence}`;
+  $("check").textContent = st.check;
+  checkDefault = st.check;
+  if (!$("set-form").elements.check_url.value) $("set-form").elements.check_url.placeholder = st.check;
+  for (const el of document.querySelectorAll(".can-wake")) el.hidden = !st.can_wake;
+  $("no-mac").hidden = st.can_wake;
   $("enabled").textContent = st.enabled
-    ? "wake it when they need a local model"
+    ? "wake it when they need a model on it"
     : "never wake it (Wake-on-LAN is off)";
   const l = st.last;
   $("last").textContent = !l ? "none since the service started"
     : l.ok ? `answered after ${l.seconds} s, ${ago(l.started)}`
     : `failed ${ago(l.started)}: ${l.reason}`;
-  $("wake").disabled = wakeRunning || st.up || st.waking;
+  $("wake").disabled = wakeRunning || st.state === "up" || st.waking;
 }
 
 async function refresh() {
@@ -333,7 +384,7 @@ async function litellm(method, path, body) {
   if (r.type === "opaqueredirect") throw new Error("Your portal session has expired, reload the page.");
   if (r.status === 401) throw new Error("Your admin page session has expired: sign in again (LiteLLM Admin tab), then reload.");
   const out = await r.json().catch(() => null);
-  if (r.status === 403 && !out) throw new Error("MCP servers are managed from the local networks only.");
+  if (r.status === 403 && !out) throw new Error("This is managed from the local networks only.");
   if (!r.ok) {
     const d = out && out.detail;
     throw new Error(`LiteLLM answered ${r.status}: ${typeof d === "string" ? d : JSON.stringify(d || out)}`);
@@ -530,6 +581,114 @@ $("mcp-add").addEventListener("submit", async (ev) => {
   listMcp();
 });
 
+// Model servers: LiteLLM's models, each database one a wildcard `<prefix>/*`
+// on an OpenAI-style address. The ones from config.yaml have no Remove.
+const TAKEN = ["ollama", "ollama-embed"];
+let providerNames = [];
+
+function onThisMachine(url) {
+  try { return ["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname); }
+  catch { return false; }
+}
+
+async function listProviders() {
+  let models;
+  try {
+    models = (await litellm("GET", "/model/info")).data || [];
+  } catch (e) {
+    $("prov-list").replaceChildren();
+    $("prov-table").hidden = true;
+    $("prov-add").hidden = true;
+    tell("prov-message", e.message, true);
+    tell("prov-add-message", e.message, true);
+    return;
+  }
+  $("prov-table").hidden = false;
+  $("prov-add").hidden = false;
+  suggestChecks(models);
+  providerNames = models.map((m) => m.model_name);
+  const rows = models.map((m) => {
+    const p = m.litellm_params || {};
+    const name = document.createElement("strong");
+    name.textContent = m.model_name;
+    const kind = document.createElement("div");
+    kind.className = "url";
+    kind.textContent = p.model || "";
+    const what = document.createElement("div");
+    what.append(name, kind);
+    const tr = document.createElement("tr");
+    tr.append(cell("Models", what), cell("Address", p.api_base || ""));
+    const info = m.model_info || {};
+    if (!info.db_model) {
+      tr.append(cell("Actions", note("from the package")));
+      return tr;
+    }
+    const rm = document.createElement("button");
+    rm.type = "button";
+    rm.className = "danger";
+    rm.textContent = "Remove";
+    rm.addEventListener("click", async () => {
+      if (!confirm(`Remove ${m.model_name}? Its models leave /v1/models.`)) return;
+      try {
+        await litellm("POST", "/model/delete", { id: info.id });
+        tell("prov-message", `Removed ${m.model_name}.`);
+      } catch (e) { tell("prov-message", e.message, true); }
+      listProviders();
+    });
+    const buttons = document.createElement("div");
+    buttons.className = "actions";
+    buttons.append(rm);
+    tr.append(cell("Actions", buttons));
+    return tr;
+  });
+  $("prov-list").replaceChildren(...rows);
+}
+
+$("prov-add").elements.url.addEventListener("input", (ev) => {
+  $("prov-loopback").hidden = !onThisMachine(ev.target.value);
+});
+
+$("prov-add").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const f = ev.target.elements;
+  const prefix = f.prefix.value.trim();
+  const name = `${prefix}/*`;
+  if (TAKEN.includes(prefix) || providerNames.includes(name)) {
+    tell("prov-add-message", `${name} is taken: choose another prefix.`, true);
+    return;
+  }
+  const params = { model: "openai/*", api_base: f.url.value.trim().replace(/\/+$/, "") };
+  if (f.key.value) params.api_key = f.key.value;
+  try {
+    await litellm("POST", "/model/new", { model_name: name, litellm_params: params });
+    ev.target.reset();
+    $("prov-loopback").hidden = true;
+    tell("prov-add-message", `Added: ${name}.`);
+  } catch (e) { tell("prov-add-message", e.message, true); }
+  listProviders();
+});
+
+// The check address's suggestions: one per server LiteLLM knows, at a path
+// that answers without loading a model.
+function suggestChecks(models) {
+  const seen = new Set([checkDefault]);
+  const options = [];
+  for (const m of models) {
+    const p = m.litellm_params || {};
+    const base = (p.api_base || "").replace(/\/+$/, "");
+    if (!base) continue;
+    const url = (p.model || "").startsWith("ollama") ? `${base}/api/version`
+      : base.endsWith("/v1") ? `${base}/models` : `${base}/v1/models`;
+    if (seen.has(url)) continue;
+    seen.add(url);
+    const o = document.createElement("option");
+    o.value = url;
+    o.label = m.model_name;
+    options.push(o);
+  }
+  $("check-suggestions").replaceChildren(...options);
+}
+
 // Wake settings, kept by the wake daemon and applied at once.
 
 async function loadSettings() {
@@ -540,7 +699,7 @@ async function loadSettings() {
     const st = await r.json();
     const f = $("set-form").elements;
     f.wol_enabled.checked = st.wol_enabled;
-    for (const k of ["wol_mac", "wol_broadcast", "wake_timeout_s", "keep_alive"]) f[k].value = st[k];
+    for (const k of ["check_url", "wol_mac", "wol_broadcast", "wake_timeout_s", "keep_alive"]) f[k].value = st[k];
     $("set-form").hidden = false;
   } catch (e) { tell("set-message", e.message || String(e), true); }
 }
@@ -551,7 +710,7 @@ $("set-form").addEventListener("submit", async (ev) => {
   const body = {
     wol_enabled: f.wol_enabled.checked, wol_mac: f.wol_mac.value.trim(),
     wol_broadcast: f.wol_broadcast.value.trim(), wake_timeout_s: Number(f.wake_timeout_s.value),
-    keep_alive: f.keep_alive.value.trim(),
+    keep_alive: f.keep_alive.value.trim(), check_url: f.check_url.value.trim(),
   };
   try {
     const r = await fetch("/whoopy/settings", {
@@ -582,6 +741,7 @@ window.addEventListener("hashchange", showTab);
 showTab();
 
 loadSettings();
+listProviders();
 listMcp();
 refresh();
 setInterval(() => { if (!document.hidden) refresh(); }, 5000);

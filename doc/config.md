@@ -13,13 +13,14 @@ after install live in two places, split by who may change them.
 
 | Setting | Default | Effect |
 |---|---|---|
-| Wake the Ollama server | off | wake it when a request arrives and it does not answer; off, requests go straight to it |
+| Wake the AI machine | off | wake it when a request arrives and it does not answer; off, requests go straight to it |
+| Address that answers once the machine is ready | empty | what tells the machine is ready, e.g. `http://<host>:8080/v1/models` for llama.cpp; its host is the machine requests wake. Suggested from the servers LiteLLM knows. Empty: the Ollama address's `/api/version` |
 | MAC address | empty | its card with Wake-on-LAN enabled; needed to switch the wake on |
 | Broadcast address | `255.255.255.255` | where the wake packet goes; the subnet's own broadcast if the server has several networks |
 | Seconds to wait | `90` | 10 to 540; past it the request fails with a 503 |
 | How long a model stays loaded | empty | after a request to a chat model through Whoopy, e.g. `5m`. Empty: Ollama's own setting. Embedding models always keep Ollama's own setting. A request that sets `keep_alive` itself keeps its own. |
 
-The page's Wake button sends the wake packet and waits for the Ollama server, with
+The page's Wake button sends the wake packet and waits for the AI machine, with
 these settings. They are kept in `/var/lib/whoopy/settings.json`, which
 Whoopy's backup carries, with the MCP servers opened to the internet on the
 MCP Servers tab (see [MCP servers](mcp.md)).

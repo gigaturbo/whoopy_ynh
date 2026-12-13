@@ -64,15 +64,58 @@ tab.
 
 ## Tests
 
+### T-P-6 · the Providers tab through the portal
+
+`todo` `playtest` `filed 2026-12-13`
+
+The Providers tab lists, adds and removes model servers through LiteLLM's `/model/*` with the admin page's sign-in; nothing has run it against the live LiteLLM.
+
+**Do:** the recipe in `whoopy-kb`.
+
+### T-P-5 · the status page through the domain
+
+`todo` `playtest`
+
+Changed under it: the status page's three states, the check field and the Providers tab (0.7.0). Last passed 2026-12-05 at `4e4d877`.
+
+**Do:** the recipe in `whoopy-kb`.
+
+### T-P-4 · the page's wake
+
+`todo` `playtest`
+
+Changed under it: the status line and the page's Wake now read the three states (0.7.0). Last passed 2026-12-04 at `707c326`.
+
+**Do:** the recipe in `whoopy-kb`.
+
+### T-W-1 · a request wakes the AI machine
+
+`todo` `playtest`
+
+Changed under it: a wake now probes the check address (0.7.0). Last passed 2026-12-04 at `707c326`.
+
+**Do:** the recipe in `whoopy-kb`.
+
+### T-W-2 · a failed wake
+
+`todo` `playtest`
+
+Changed under it: the failed wake's reason now names the AI machine (0.7.0). Last passed 2026-12-04 at `707c326`.
+
+**Do:** the recipe in `whoopy-kb`.
+
+### T-M-11 · the page's MCP section through the portal
+
+`todo` `playtest`
+
+Changed under it: the MCP tab shares the page's reworked helpers and table styles (0.7.0). Last passed 2026-12-05 at `4e4d877`.
+
+**Do:** the recipe in `whoopy-kb`.
+
 ## Closed
 
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional
-- `T-P-5` done `playtest` 2026-12-05 at `4e4d877` · 0.6.1~ynh1 in a browser on the daemon's loopback port, signed in to LiteLLM: "The Ollama server is awake", LiteLLM Admin and LiteLLM API open in new tabs, a Save with waking on and no MAC refused with the daemon's reason and nothing changed, a good Save kept across a reload; not through the portal, and no wake from the page (the server was awake; T-P-4 covers it)
-- `T-M-11` done `playtest` 2026-12-05 at `4e4d877` · 0.6.1~ynh1 in a browser on the daemon's loopback port: signed out it asks to sign in, no form; signed in the five servers listed, `whoopy` from the package; `tm11check` added, 4 tools at `/mcp/tm11check` with a key, 401 without; removed, gone and refused by the gateway
 - `T-M-10` done `playtest` 2026-12-05 at `4e4d877` · 0.6.1~ynh1 from the off-site backup server, `web` and `docs` open: 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; the 13 other `/mcp` forms 403; `/v1/models` 200
-- `T-W-1` done `playtest` 2026-12-04 at `707c326` · 0.6.1~ynh1: chat 200 in 17 s from asleep, 1 resume read from the server's kernel log, asleep again after 123 s
-- `T-W-2` done `playtest` 2026-12-04 at `707c326` · 0.6.1~ynh1: 503 in 21 s with "Ollama did not answer within 20 s", a second at once 503 in 1 s, the settings restored
-- `T-P-4` done `playtest` 2026-12-04 at `707c326` · 0.6.1~ynh1: status asleep, the page's Wake `ok` in 8 s, status awake with the last wake, asleep again after 133 s
 - `F-P-5` done 2026-12-04 · LiteLLM 1.108.24, its LTS line, with fixed dnspython, oauthlib and opentelemetry-api (0.6.0~ynh3, upgraded 2026-12-04): seven migrations, `access`, `mcp-gate`, `portal` and T-M-11 passed, parallel tool calls and embeddings through every route; not 1.111+, which starts Prisma's engine on a random port past `whoopy_prisma.py`; the wake playtest from asleep passed T-P-4, T-W-1 (chat 200 in 26 s, one resume) and T-W-2
 - `T-P-3` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
 - `T-P-1` done 2026-12-04 · automated as the check `access`, run after each install or upgrade: the API's key, the management routes sent to the portal, every MCP server's 401; the migrations at first start are not probed

@@ -14,11 +14,12 @@ server by Wake-on-LAN when a request needs it.
 - **Ollama's models by name**: chat models as `ollama/<name>`, embedding
   models as `ollama-embed/<name>`.
 - **Other model servers** with an OpenAI-style API (llama.cpp, vLLM, LM
-  Studio, Speaches), added in LiteLLM's admin page.
+  Studio, Speaches), added on the status page's Providers tab.
 - **Optional Wake-on-LAN**: a request for a sleeping Ollama server waits while
   it wakes. Requests arriving together share one wake.
-- **A status page** at `/`: is the Ollama server awake, a Wake button, the
-  wake settings, and links to LiteLLM's admin page and API reference.
+- **A status page** at `/`: is the AI machine asleep, starting or ready, a
+  Wake button, the model servers, the wake settings, and links to LiteLLM's
+  admin page and API reference.
 - **Confined by default**: no internet access, root-owned code, a pinned and
   hash-checked LiteLLM.
 - **Optional MCP servers** for AI clients, local network only by default: the

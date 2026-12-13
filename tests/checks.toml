@@ -103,6 +103,11 @@ tier = 4
 id = "T-P-5"
 covers = ["conf/index.html", "conf/icons/**", "conf/nginx.conf", "whoopy/src/serve.rs"]
 
+[check.providers]
+tier = 4
+id = "T-P-6"
+covers = ["conf/index.html", "conf/nginx.conf", "conf/requirements.txt"]
+
 [check.page-mcp]
 tier = 4
 id = "T-M-11"

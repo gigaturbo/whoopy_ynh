@@ -23,11 +23,17 @@ login is user `admin` with the password set at install or in the
 
 ## The status page
 
-The chip at the top right says whether the Ollama server is awake, waking,
-asleep, or out of reach (offline). `/` has three tabs and two links out:
+The chip at the top right says whether the AI machine is awake, starting
+(on, its server not ready yet), waking or asleep; without a saved MAC address,
+reachable or not. Offline means the wake service does not answer. `/` has
+four tabs and two links out:
 
-- **Status:** whether the Ollama server is awake, its last wake, and a Wake
-  button.
+- **Status:** the machine's state, the address it is checked at, its last
+  wake, and a Wake button. Without a MAC address, a pointer to the Config tab
+  instead of the button.
+- **Providers:** the model servers LiteLLM knows, with a Remove button for
+  the ones added there, and a panel to [add one](#other-model-servers). Both
+  need you signed in to LiteLLM's admin page.
 - **MCP Servers:** a table of the [MCP servers](mcp.md#adding-an-mcp-server),
   one row each, with who may reach it and its Token and Remove buttons; beside
   it, or below on a narrow screen, a panel to add one. Both need you signed in
@@ -69,8 +75,9 @@ answer is a 503. With waking off, the request goes straight to the server.
 
 ## Other model servers
 
-Any server with an OpenAI-style API is added as a model in LiteLLM's admin
-page (`/ui/`, Models), or once with the master key (see
+Any server with an OpenAI-style API is added on the status page's Providers
+tab (a prefix, its address, its key), in LiteLLM's admin page (`/ui/`,
+Models), or once with the master key (see
 [Administration](ADMIN.md#the-master-key)), from the server itself on
 LiteLLM's port (`sudo yunohost app setting whoopy port`):
 
@@ -94,8 +101,9 @@ Its models are then called as `<prefix>/<id>`.
 
 - **The prefix must not be the start of any model id.** For Speaches, whose
   ids start with `speaches-ai/`, use `audio/*`, not `speaches/*`.
-- **On the Ollama server's machine**, a request to that server wakes it, as
-  Ollama's do. A server on another machine is never woken.
+- **On the AI machine**, the host of the Config tab's check address (by
+  default the Ollama address's), a request to that server wakes it. A server
+  on another machine is never woken.
 - **On this machine** (`127.0.0.1`), add its port to the panel's
   [loopback ports](config.md#access) first.
 - **Behind a proxy**, `api_base` is the proxy's address and prefix, and
