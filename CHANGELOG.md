@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.8.0~ynh1 (unreleased)
+## 0.8.0~ynh1 (2026-12-13)
 
 - [x] **FEAT** the Ollama address is optional: left empty, there are no `ollama/` models, other servers are added on the Providers tab, and the AI machine is the check address alone; the page says when none is set (F-W-5)
 

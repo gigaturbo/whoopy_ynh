@@ -19,17 +19,7 @@ None open.
 
 ## Features
 
-### F-W-5 · the Ollama address optional
-
-`todo` `medium` `filed 2026-12-13`
-
-The install asks an Ollama address with no way to skip it, and the `ollama/`
-and `ollama-embed/` routes, the hook's keep_alive and model sorting, and the
-MCP tools `whoopy-models` and `whoopy-status` all assume it.
-
-**Do:** an empty address at install and in the panel leaves out the two routes
-in `config.yaml`, the hook's Ollama-only parts and the Ollama lines of the MCP
-tools; the check address is then set by hand.
+None open.
 
 ## Tests
 
@@ -80,6 +70,7 @@ Changed under it: the failed wake's reason now names the AI machine (0.7.0). Las
 
 ## Closed
 
+- `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)
 - `F-P-13` done 2026-12-13 · `docs-transcribe` points at `openai/deepdml/faster-whisper-large-v3-turbo-ct2` (PATCH `/model/<id>/update`, same id and address); a French sentence spoken by Speaches through Whoopy came back word for word in 4.6 s, Speaches holding turbo
 - `T-P-6` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2 in a browser on the daemon's loopback port with LiteLLM's sign-in: the package's two routes with no Remove, a taken prefix refused, the loopback warning, a server added on the proxy's `/v1` with its key never shown, listed and a chat 200, removed and gone; the first run on 0.7.0~ynh1 found one row per model with a Remove that dropped the whole server
 - `T-M-11` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2, same setup: signed out asks to sign in; the six servers listed, `whoopy` from the package; `tm11check` added, 4 tools with a key, 401 without; removed, gone, refused by the gateway
