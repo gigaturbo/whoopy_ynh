@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0~ynh1 (unreleased)
+## 0.7.0~ynh1 (2026-12-13)
 
 - [x] **FEAT** the AI machine is checked at an address of your choice, suggested from the model servers LiteLLM knows, so a machine without Ollama can be woken; the page tells asleep, starting and awake, and without a MAC only whether it answers (F-W-4)
 - [x] **FEAT** a Providers tab on the status page lists, adds and removes OpenAI-style model servers (F-P-12)

@@ -19,26 +19,9 @@ None open.
 
 ## Features
 
-### F-W-4 · a check address for the AI machine, and a starting state
-
-`todo` `large` `filed 2026-12-13`
-
-The machine is the Ollama address's host, and it counts as awake only once
-Ollama's `/api/version` answers, so a machine running only llama.cpp, vLLM or
-LM Studio never wakes. With the wake off, the status page still says asleep,
-offers Wake and a last wake, and a server out of reach reads as asleep.
-
-**Do:** a check address in the wake settings, `<base>/v1/models`, whose host
-decides which models wake; by default derived from the Ollama address. The
-Config tab offers the Ollama address and each provider address LiteLLM knows
-(`/model/info`), or a typed one. A connection to the check port gives a third
-state, starting, between asleep and ready. With the wake off, the Status tab
-says reachable or not, hides Wake and the last wake, and points to the Config
-tab while no MAC is saved.
-
 ### F-W-5 · the Ollama address optional
 
-`todo` `medium` `filed 2026-12-13` `needs: F-W-4`
+`todo` `medium` `filed 2026-12-13`
 
 The install asks an Ollama address with no way to skip it, and the `ollama/`
 and `ollama-embed/` routes, the hook's keep_alive and model sorting, and the
@@ -47,20 +30,6 @@ MCP tools `whoopy-models` and `whoopy-status` all assume it.
 **Do:** an empty address at install and in the panel leaves out the two routes
 in `config.yaml`, the hook's Ollama-only parts and the Ollama lines of the MCP
 tools; the check address is then set by hand.
-
-### F-P-12 · a Providers tab on the status page
-
-`todo` `medium` `filed 2026-12-13`
-
-A model server other than Ollama is listed, added and removed only in
-LiteLLM's admin page, under Models, which a new user does not find.
-
-**Do:** a Providers tab beside MCP Servers: a name prefix, an OpenAI-style
-address and an optional key, saved as `openai/*` under the prefix through
-LiteLLM's `/model/new`, listed with `/model/info`, removed with
-`/model/delete`. It warns when the address is on this machine and its port is
-not in the panel's loopback ports. Same sign-in and LAN-only rules as the MCP
-tab.
 
 ## Tests
 
@@ -114,6 +83,8 @@ Changed under it: the MCP tab shares the page's reworked helpers and table style
 
 ## Closed
 
+- `F-W-4` done 2026-12-13 · a check address in the wake settings (empty: Ollama's `/api/version`), suggested from `/model/info` on the Config tab; asleep, starting and awake on the page, the CLI and the MCP tools; without a MAC, reachable or not and no Wake (0.7.0~ynh1)
+- `F-P-12` done 2026-12-13 · a Providers tab lists, adds and removes `<prefix>/*` servers on `openai/*` with the `/ui/` sign-in; not LAN-only, since `/ui/` already manages models from anywhere (0.7.0~ynh1)
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional
 - `T-M-10` done `playtest` 2026-12-05 at `4e4d877` · 0.6.1~ynh1 from the off-site backup server, `web` and `docs` open: 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; the 13 other `/mcp` forms 403; `/v1/models` 200
 - `F-P-5` done 2026-12-04 · LiteLLM 1.108.24, its LTS line, with fixed dnspython, oauthlib and opentelemetry-api (0.6.0~ynh3, upgraded 2026-12-04): seven migrations, `access`, `mcp-gate`, `portal` and T-M-11 passed, parallel tool calls and embeddings through every route; not 1.111+, which starts Prisma's engine on a random port past `whoopy_prisma.py`; the wake playtest from asleep passed T-P-4, T-W-1 (chat 200 in 26 s, one resume) and T-W-2
