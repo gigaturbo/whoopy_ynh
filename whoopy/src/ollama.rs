@@ -18,7 +18,7 @@ const MAX_MODELS: usize = 200;
 
 pub struct Ollama {
     /// Ollama's own address, or a proxy's prefix in front of it: Ollama's
-    /// paths are appended. No trailing slash.
+    /// paths are appended. No trailing slash; empty when there is no Ollama.
     url: String,
     /// Sent as a Bearer token, for a proxy that asks for one.
     key: Option<String>,
@@ -36,6 +36,8 @@ pub enum Reach {
     Starting,
     /// Nothing answers: asleep, off or out of reach.
     Down,
+    /// Nothing to check: no saved address and no Ollama.
+    Unset,
 }
 
 #[derive(Deserialize)]
@@ -72,28 +74,30 @@ impl Ollama {
         }
     }
 
-    /// The address checked: the saved one, or Ollama's `/api/version`.
-    pub fn check_address(&self, check: &str) -> String {
-        match check {
-            "" => format!("{}/api/version", self.url),
-            c => c.to_owned(),
+    /// The address checked: the saved one, else Ollama's `/api/version`,
+    /// else none.
+    pub fn check_address(&self, check: &str) -> Option<String> {
+        match (check, self.url.as_str()) {
+            ("", "") => None,
+            ("", url) => Some(format!("{url}/api/version")),
+            (c, _) => Some(c.to_owned()),
         }
     }
 
     /// Up, or else whether the machine's network answers on the check port.
     pub async fn reach(&self, check: &str) -> Reach {
+        let Some(address) = self.check_address(check) else {
+            return Reach::Unset;
+        };
         if self.up(check).await {
             return Reach::Up;
         }
-        let Some(addr) = reqwest::Url::parse(&self.check_address(check))
-            .ok()
-            .and_then(|u| {
-                Some((
-                    u.host_str()?.trim_matches(['[', ']']).to_owned(),
-                    u.port_or_known_default()?,
-                ))
-            })
-        else {
+        let Some(addr) = reqwest::Url::parse(&address).ok().and_then(|u| {
+            Some((
+                u.host_str()?.trim_matches(['[', ']']).to_owned(),
+                u.port_or_known_default()?,
+            ))
+        }) else {
             return Reach::Down;
         };
         match tokio::time::timeout(PROBE_TIMEOUT, tokio::net::TcpStream::connect(addr)).await {
@@ -113,7 +117,15 @@ impl Ollama {
         self.list("/api/ps").await
     }
 
+    /// False when no Ollama address is set.
+    pub fn has_ollama(&self) -> bool {
+        !self.url.is_empty()
+    }
+
     async fn list(&self, path: &str) -> Option<Vec<String>> {
+        if !self.has_ollama() {
+            return None;
+        }
         let resp = self.get(path, LIST_TIMEOUT).send().await;
         let list: ModelList = resp.ok()?.error_for_status().ok()?.json().await.ok()?;
         Some(
@@ -132,6 +144,9 @@ impl Machine for Ollama {
     // proxy's 401 means it runs, a server still loading answers 503. The
     // Ollama key goes only to the Ollama address's host and port.
     async fn up(&self, check: &str) -> bool {
+        if !self.can_check(check) {
+            return false;
+        }
         if check.is_empty() {
             let resp = self.get("/api/version", PROBE_TIMEOUT).send().await;
             return resp.is_ok_and(|r| r.status().is_success());
@@ -143,6 +158,10 @@ impl Machine for Ollama {
             req = req.bearer_auth(key);
         }
         req.send().await.is_ok_and(|r| r.status().as_u16() < 500)
+    }
+
+    fn can_check(&self, check: &str) -> bool {
+        self.check_address(check).is_some()
     }
 
     fn send_packet(&self, mac: &str, broadcast: Ipv4Addr) -> io::Result<()> {
@@ -236,6 +255,18 @@ mod tests {
         assert!(ollama.up(&format!("{url}/api/speaches/v1/models")).await);
         let head = task.await.unwrap();
         assert!(head.contains("authorization: bearer k1\r\n"), "{head}");
+    }
+
+    #[tokio::test]
+    async fn unset_without_ollama_or_address() {
+        let none = Ollama::new("", None);
+        assert_eq!(none.check_address(""), None);
+        assert_eq!(none.reach("").await, Reach::Unset);
+        assert!(!none.up("").await);
+        assert_eq!(none.installed().await, None);
+        let (url, task) = stub().await;
+        assert_eq!(none.reach(&format!("{url}/v1/models")).await, Reach::Up);
+        task.await.unwrap();
     }
 
     #[tokio::test]

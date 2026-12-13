@@ -60,6 +60,9 @@ impl Tools {
                 _ if self.waker.waking() => "Waking up.",
                 Reach::Starting => "On, its server is starting.",
                 Reach::Down => "Asleep or unreachable.",
+                Reach::Unset => {
+                    "No AI machine is set: save its check address on the status page's Config tab."
+                }
             }
             .to_string(),
         ];
@@ -84,6 +87,9 @@ impl Tools {
         while it sleeps, the list is unavailable."
     )]
     async fn models(&self) -> Result<CallToolResult, ErrorData> {
+        if !self.waker.machine().has_ollama() {
+            return text("No Ollama server is set.".into());
+        }
         match self.waker.machine().installed().await {
             Some(models) => text(models.join("\n")),
             None => text("The Ollama server is asleep or unreachable; use wake first.".into()),
@@ -113,7 +119,7 @@ pub fn describe(s: &Settings) -> String {
         ),
         format!(
             "Checked at: {}",
-            or_none(&s.check_url, "the Ollama address")
+            or_none(&s.check_url, "the Ollama address, if one is set")
         ),
         format!("MAC address: {}", or_none(&s.wol_mac, "none")),
         format!("Broadcast address: {}", s.wol_broadcast),

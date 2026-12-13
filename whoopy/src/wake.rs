@@ -29,6 +29,10 @@ pub trait Machine: Send + Sync + 'static {
     /// True when the check address answers (empty: Ollama's). Must load no
     /// model.
     fn up(&self, check: &str) -> impl Future<Output = bool> + Send;
+    /// False when there is nothing to check: no saved address and no Ollama.
+    fn can_check(&self, _check: &str) -> bool {
+        true
+    }
     fn send_packet(&self, mac: &str, broadcast: Ipv4Addr) -> io::Result<()>;
 }
 
@@ -161,7 +165,11 @@ impl<M: Machine> Waker<M> {
             "the AI machine did not answer within {} s",
             timeout.as_secs()
         );
-        while start.elapsed() < timeout {
+        let can_check = self.machine.can_check(&settings.check_url);
+        if !can_check {
+            reason = "no check address is saved".into();
+        }
+        while can_check && start.elapsed() < timeout {
             if self.machine.up(&settings.check_url).await {
                 reason.clear();
                 break;
@@ -245,6 +253,7 @@ mod tests {
         probes: AtomicU32,
         packets: AtomicU32,
         send_fails: bool,
+        unset: bool,
     }
 
     impl Fake {
@@ -254,6 +263,7 @@ mod tests {
                 probes: 0.into(),
                 packets: 0.into(),
                 send_fails: false,
+                unset: false,
             }
         }
     }
@@ -262,6 +272,9 @@ mod tests {
         async fn up(&self, _: &str) -> bool {
             let n = self.probes.fetch_add(1, Ordering::SeqCst);
             self.up_after.is_some_and(|k| n >= k)
+        }
+        fn can_check(&self, _: &str) -> bool {
+            !self.unset
         }
         fn send_packet(&self, _: &str, _: Ipv4Addr) -> io::Result<()> {
             if self.send_fails {
@@ -280,6 +293,20 @@ mod tests {
             wake_timeout_s: T.as_secs(),
             ..Settings::default()
         }
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn nothing_to_check_fails_at_once() {
+        let fake = Fake {
+            unset: true,
+            ..Fake::new(Some(0))
+        };
+        let w = Waker::new(fake, tuned(true));
+        let out = w.ensure_awake(true).await;
+        assert!(!out.ok);
+        assert_eq!(out.reason, "no check address is saved");
+        assert_eq!(out.seconds, 0);
+        assert_eq!(w.machine().packets.load(Ordering::SeqCst), 0);
     }
 
     #[tokio::test(start_paused = true)]

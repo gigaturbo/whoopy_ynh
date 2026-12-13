@@ -130,9 +130,9 @@ enum McpCommand {
 
 #[derive(clap::Args)]
 struct ServeArgs {
-    /// Ollama, or a proxy's prefix in front of it. A key for that proxy is
-    /// read from WHOOPY_OLLAMA_KEY only, never from the command line.
-    #[arg(long, env = "WHOOPY_OLLAMA_URL")]
+    /// Ollama, or a proxy's prefix in front of it; empty for none. A key for
+    /// that proxy is read from WHOOPY_OLLAMA_KEY only, never from the command line.
+    #[arg(long, env = "WHOOPY_OLLAMA_URL", default_value = "")]
     ollama_url: String,
     /// The wake settings' JSON file; the defaults while it does not exist.
     #[arg(long, env = "WHOOPY_SETTINGS")]
@@ -216,6 +216,7 @@ async fn status(socket: &Path) -> Result<(), String> {
         (Some("up"), _) => "The AI machine is awake.",
         (_, Some(true)) => "The AI machine is waking up.",
         (Some("starting"), _) => "The AI machine is on, its server is starting.",
+        (Some("unset"), _) => "No AI machine is set: save its check address.",
         _ => "The AI machine is asleep or unreachable.",
     };
     println!("{state}");

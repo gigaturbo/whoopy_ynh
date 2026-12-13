@@ -9,9 +9,9 @@ on the status page) and the timers.
 
 From the service environment:
 
-    WHOOPY_OLLAMA_URL       Ollama's address, or a proxy's prefix
-                            in front of it; its host is the AI machine unless
-                            the page saves a check address
+    WHOOPY_OLLAMA_URL       Ollama's address, or a proxy's prefix in front of
+                            it, or empty for none; its host is the AI machine
+                            unless the page saves a check address
     WHOOPY_OLLAMA_KEY       the proxy's key, sent as Bearer ("none": no key)
     WHOOPY_SOCKET           the daemon's socket (default /run/whoopy/wake.sock)
 
@@ -88,7 +88,7 @@ litellm.models_by_provider["ollama"] = []
 # The api_base of config.yaml's ollama-embed/* route. Matched exactly: other
 # openai/ models on the Ollama server's host, such as a Speaches server, keep
 # LiteLLM's own listing.
-EMBED_BASE = f"{OLLAMA_URL}/v1"
+EMBED_BASE = f"{OLLAMA_URL}/v1" if OLLAMA_URL else None
 # The embedding models, as ollama/<name>; None when /api/tags last failed.
 # Fetched at most every TAGS_TTL, failures included: the listing runs inside
 # LiteLLM's one worker, and a fetch from a sleeping machine stalls it.

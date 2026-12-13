@@ -48,7 +48,7 @@ use crate::{
     mcp::Tools,
     ollama::Ollama,
     settings::Settings,
-    wake::{Outcome, Waker},
+    wake::{Machine, Outcome, Waker},
 };
 
 type Shared = Arc<Waker<Ollama>>;
@@ -310,6 +310,13 @@ async fn save_settings(
         mcp_public: w.settings().mcp_public,
         ..new
     };
+    if new.wol_enabled && !w.machine().can_check(&new.check_url) {
+        return (
+            StatusCode::BAD_REQUEST,
+            "Save a check address to wake the AI machine: no Ollama address is set.",
+        )
+            .into_response();
+    }
     apply(&w, &file, new)
 }
 
@@ -368,7 +375,7 @@ async fn status(State(w): State<Shared>) -> Response {
         "state": machine.reach(&s.check_url).await,
         "enabled": s.wol_enabled,
         "can_wake": !s.wol_mac.is_empty(),
-        "check": machine.check_address(&s.check_url),
+        "check": machine.check_address(&s.check_url).unwrap_or_default(),
         "waking": w.waking(),
         "last": w.last(),
     }))
