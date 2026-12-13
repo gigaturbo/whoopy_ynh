@@ -49,19 +49,13 @@ tools; the check address is then set by hand.
 
 ## Tests
 
-### T-P-6 · the Providers tab through the portal
-
-`todo` `playtest` `filed 2026-12-13`
-
-The Providers tab lists, adds and removes model servers through LiteLLM's `/model/*` with the admin page's sign-in; nothing has run it against the live LiteLLM.
-
-**Do:** the recipe in `whoopy-kb`.
-
 ### T-P-5 · the status page through the domain
 
 `todo` `playtest`
 
 Changed under it: the status page's three states, the check field and the Providers tab (0.7.0). Last passed 2026-12-05 at `4e4d877`.
+
+2026-12-13 on 0.7.0~ynh2, all but the Wake press passed (18 of 18): the real state, the check address shown, the links, the check suggestions, a refused and a good Save, a typed check address then cleared. The machine was kept awake by open SSH sessions, so the Wake press is owed with T-P-4.
 
 **Do:** the recipe in `whoopy-kb`.
 
@@ -89,16 +83,10 @@ Changed under it: the failed wake's reason now names the AI machine (0.7.0). Las
 
 **Do:** the recipe in `whoopy-kb`.
 
-### T-M-11 · the page's MCP section through the portal
-
-`todo` `playtest`
-
-Changed under it: the MCP tab shares the page's reworked helpers and table styles (0.7.0). Last passed 2026-12-05 at `4e4d877`.
-
-**Do:** the recipe in `whoopy-kb`.
-
 ## Closed
 
+- `T-P-6` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2 in a browser on the daemon's loopback port with LiteLLM's sign-in: the package's two routes with no Remove, a taken prefix refused, the loopback warning, a server added on the proxy's `/v1` with its key never shown, listed and a chat 200, removed and gone; the first run on 0.7.0~ynh1 found one row per model with a Remove that dropped the whole server
+- `T-M-11` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2, same setup: signed out asks to sign in; the six servers listed, `whoopy` from the package; `tm11check` added, 4 tools with a key, 401 without; removed, gone, refused by the gateway
 - `F-W-4` done 2026-12-13 · a check address in the wake settings (empty: Ollama's `/api/version`), suggested from `/model/info` on the Config tab; asleep, starting and awake on the page, the CLI and the MCP tools; without a MAC, reachable or not and no Wake (0.7.0~ynh1)
 - `F-P-12` done 2026-12-13 · a Providers tab lists, adds and removes `<prefix>/*` servers on `openai/*` with the `/ui/` sign-in; not LAN-only, since `/ui/` already manages models from anywhere (0.7.0~ynh1)
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional
