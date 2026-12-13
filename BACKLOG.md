@@ -19,6 +19,22 @@ None open.
 
 ## Features
 
+### F-P-13 · `docs-transcribe` on Whisper large v3 turbo
+
+`todo` `medium` `filed 2026-12-13`
+
+The alias sends cheruby-docs transcriptions to
+`openai/guillaumekln/faster-whisper-medium`. Measured on the desktop on
+2026-12-13 over 79 min of French recordings, medium made 17 known bakery
+mishearings where turbo made 4, at 19x real time against 26x, and turbo fits
+beside Gemma 4 12B 64K (10.1 GB of 11). Froaky's Transcribe tab defaults to
+turbo, and Speaches restarts (about 20 s) each time the model of a task
+changes, so the two clients now swap it back and forth.
+
+**Do:** point `docs-transcribe` at
+`openai/deepdml/faster-whisper-large-v3-turbo-ct2` with `/model/update` (the
+id keeps its case), then transcribe one recording through cheruby-docs.
+
 ### F-W-5 · the Ollama address optional
 
 `todo` `medium` `filed 2026-12-13`
