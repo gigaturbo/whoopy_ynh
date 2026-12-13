@@ -40,13 +40,16 @@ asleep, or out of reach (offline). `/` has three tabs and two links out:
 
 | Name | What |
 |---|---|
-| `ollama/<name>` | every chat model Ollama has |
-| `ollama-embed/<name>` | the same machine's embedding models, the ones Ollama marks as such |
-| `audio/<id>` | a [Speaches](https://speaches.ai) server's transcription and speech models, once added as a database model (below) |
-| anything else | the models added in LiteLLM's admin page (`/ui/`, Models) |
+| `ollama/<name>` | every chat model the Ollama server has |
+| `ollama-embed/<name>` | its embedding models, the ones Ollama marks as such |
+| `<prefix>/<id>` | the models of another server, once added (below) |
 
-While the Ollama server sleeps, `/v1/models` lists none of its models. A
-listing is cached for 5 minutes, so they appear up to 5 minutes after a wake.
+```bash
+curl https://<domain>/v1/models -H "Authorization: Bearer <key>"
+```
+
+While the Ollama server sleeps, this lists none of its models. A listing is
+cached for 5 minutes, so they appear up to 5 minutes after a wake.
 
 ## Calls
 
@@ -55,38 +58,45 @@ Anthropic-style messages at `/v1/messages`.
 
 ```bash
 curl https://<domain>/v1/chat/completions \
-  -H "Authorization: Bearer <token>" \
+  -H "Authorization: Bearer <key>" \
   -H "Content-Type: application/json" \
   -d '{"model": "ollama/<name>", "messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
-A request for a sleeping machine waits while it wakes, up to the timeout set
-on the [status page](config.md#the-status-page). Past it, the answer is a 503.
-Requests arriving together share one wake.
+A request for a sleeping Ollama server waits while it wakes, up to the
+timeout set on the [status page](config.md#the-status-page); past it, the
+answer is a 503. With waking off, the request goes straight to the server.
 
-## Speaches
+## Other model servers
 
-Any OpenAI-style server is added as a database model. For
-[Speaches](https://speaches.ai), once, with the master key, from the server
-itself on LiteLLM's port (the app's `port` setting), or in LiteLLM's admin
-page (Models):
+Any server with an OpenAI-style API is added as a model in LiteLLM's admin
+page (`/ui/`, Models), or once with the master key (see
+[Administration](ADMIN.md#the-master-key)), from the server itself on
+LiteLLM's port (`sudo yunohost app setting whoopy port`):
 
 ```bash
 curl http://127.0.0.1:<port>/model/new -H "Authorization: Bearer <master key>" \
   -H "Content-Type: application/json" -d '{
-    "model_name": "audio/*",
+    "model_name": "<prefix>/*",
     "litellm_params": {"model": "openai/*",
-      "api_base": "http://<speaches host>:8000/v1",
-      "api_key": "<its key, or any text if it asks for none>"},
-    "model_info": {"mode": "audio_transcription"}}'
+      "api_base": "http://<host>:<port>/v1",
+      "api_key": "<its key, or any text if it asks for none>"}}'
 ```
 
-Behind a proxy, `api_base` is the proxy's address and prefix, and `api_key`
-its key. A model whose address is on the Ollama server's host wakes it, as
-Ollama's do; one on another host is never woken.
+Its models are then called as `<prefix>/<id>`.
 
-The name's prefix must not be the start of `speaches-ai`. Speaches' model ids
-start with their owner, `speaches-ai/`, and LiteLLM 1.106.6 adds the route's
-prefix to a listed id only when the id does not already start with it. Under
-`speaches/*`, Kokoro and Piper were listed without it, under names no route
-matched.
+| Server | Usual `api_base` | Add to `model_info` |
+|---|---|---|
+| llama.cpp (`llama-server`) | `http://<host>:8080/v1` | |
+| vLLM | `http://<host>:8000/v1` | |
+| LM Studio | `http://<host>:1234/v1` | |
+| [Speaches](https://speaches.ai), speech and transcription | `http://<host>:8000/v1` | `"mode": "audio_transcription"` |
+
+- **The prefix must not be the start of any model id.** For Speaches, whose
+  ids start with `speaches-ai/`, use `audio/*`, not `speaches/*`.
+- **On the Ollama server's machine**, a request to that server wakes it, as
+  Ollama's do. A server on another machine is never woken.
+- **On this machine** (`127.0.0.1`), add its port to the panel's
+  [loopback ports](config.md#access) first.
+- **Behind a proxy**, `api_base` is the proxy's address and prefix, and
+  `api_key` its key.

@@ -1,4 +1,4 @@
-One authenticated AI endpoint (LiteLLM) in front of an Ollama server that
-sleeps, woken by Wake-on-LAN when a request arrives. OpenAI-style API with
-tokens, MCP tools to wake the machine and see its state, and an admin page
-behind the YunoHost portal.
+One authenticated AI endpoint (LiteLLM) for the models of an Ollama server
+on your local network, and of any other model server you add. It can wake
+the Ollama server by Wake-on-LAN when a request needs it. OpenAI-style API
+with keys, an admin page behind the YunoHost portal, and optional MCP tools.

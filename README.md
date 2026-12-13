@@ -2,64 +2,64 @@
 
 # Whoopy, an AI gateway for YunoHost
 
-One authenticated endpoint for the models on an Ollama server that sleeps.
-Whoopy wraps the [LiteLLM](https://github.com/BerriAI/litellm) proxy and wakes
-the machine by Wake-on-LAN when a request arrives.
+One authenticated API for the models of an Ollama server on your local
+network, and of any other model server you add. Whoopy wraps the
+[LiteLLM](https://github.com/BerriAI/litellm) proxy, and can wake the Ollama
+server by Wake-on-LAN when a request needs it.
 
 ## Features
 
 - **An OpenAI-style API** at `/v1` (chat, completions, embeddings, models),
-  plus Anthropic-style `/v1/messages`. Ollama's chat models appear as
-  `ollama/<name>`, its embedding models as `ollama-embed/<name>`.
-- **Wake-on-LAN**: a request for a sleeping machine waits while it wakes.
-  Requests arriving together share one wake.
-- **A status page** at `/`: is the machine awake, its last wake, a Wake
-  button, and tabs to LiteLLM's admin page and the API reference.
-- **The Ollama server as MCP tools** at `/mcp/whoopy`: wake it ahead of
-  time, see its state, list its models.
-- **Any other MCP server** on the network, added from the status page and
-  served at `/mcp/<name>` behind the same tokens.
-- **MCP for the local network only**: the tool routes answer 403 from the
-  internet, while the LLM API stays open to any token.
-- **Confined by default**: no internet, root-owned code, a pinned and
+  plus Anthropic-style `/v1/messages`, with keys made in LiteLLM's admin page.
+- **Ollama's models by name**: chat models as `ollama/<name>`, embedding
+  models as `ollama-embed/<name>`.
+- **Other model servers** with an OpenAI-style API (llama.cpp, vLLM, LM
+  Studio, Speaches), added in LiteLLM's admin page.
+- **Optional Wake-on-LAN**: a request for a sleeping Ollama server waits while
+  it wakes. Requests arriving together share one wake.
+- **A status page** at `/`: is the Ollama server awake, a Wake button, the
+  wake settings, and links to LiteLLM's admin page and API reference.
+- **Confined by default**: no internet access, root-owned code, a pinned and
   hash-checked LiteLLM.
+- **Optional MCP servers** for AI clients, local network only by default: the
+  Ollama server's own tools at `/mcp/whoopy`, and any other MCP server you add.
 
 ## Install
 
-Needs YunoHost 12.1 or later on arm64, network access during install,
-upgrade and restore, and an Ollama server on the same network with
-Wake-on-LAN enabled on its card.
+Needs YunoHost 12.1 or later on arm64, network access during install, upgrade
+and restore, and an Ollama server on the local network. Wake-on-LAN on its
+network card is needed only to wake it.
 
 ```bash
 sudo yunohost app install https://github.com/gigaturbo/whoopy_ynh
 ```
 
-Then set the machine's MAC address and switch the wake on, on the
-[status page](doc/config.md#the-status-page) at `/`. If Ollama sits behind a
-proxy that asks for a key, set its address and key in the
-[config panel](doc/config.md#ollama-server).
+Then follow the [first steps](doc/POST_INSTALL.md), also shown at the end of
+the install.
 
 ## Usage
 
-Make a token in LiteLLM's admin page (`/ui/`), then:
+With a key made in LiteLLM's admin page (`/ui/`):
 
 ```bash
 curl https://<domain>/v1/chat/completions \
-  -H "Authorization: Bearer <token>" \
+  -H "Authorization: Bearer <key>" \
   -H "Content-Type: application/json" \
   -d '{"model": "ollama/<name>", "messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
 ## Documentation
 
-- [API and access](doc/api.md): the paths, who reaches each, the model names
-- [Configuration](doc/config.md): the wake settings on the status page, the rest in the config panel
-- [MCP servers](doc/mcp.md): the tools at `/mcp/whoopy`, and adding others from the page or the command line
+- [First steps](doc/POST_INSTALL.md): from a fresh install to a first answer
+- [Administration](doc/ADMIN.md): where each setting lives, the master key, everyday commands
+- [API and models](doc/api.md): the paths, who reaches each, model names, other model servers
+- [Configuration](doc/config.md): every setting and its default
+- [MCP servers](doc/mcp.md): the tools at `/mcp/whoopy`, adding others
 - [Security](doc/security.md): how the app is confined
 
 ## Latest release
 
-**0.3.0~ynh1** (2026-11-22). See the [changelog](CHANGELOG.md) for what changed.
+**0.6.1~ynh1** (2026-12-04). See the [changelog](CHANGELOG.md) for what changed.
 
 ## License
 

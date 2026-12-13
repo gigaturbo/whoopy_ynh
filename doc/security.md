@@ -10,16 +10,12 @@ token.
 - **The service is confined**: no `/home` beyond its own data, no `/mnt`,
   `/media` or `/srv`. Memory capped at 1.5 GB.
 - **The MCP tools are not on the internet** by default: their routes answer
-  the local networks only, so a leaked token alone does not reach the tools.
-  A server opened from the status page is the exception: for it, the key is
-  the only guard. That list sits in the wake daemon's file, which LiteLLM's
-  user can write too: harmless, since LiteLLM already answers every outside
-  call to `/v1` and holds every server's token. Whoever may open the status
-  page (the install's admin group by default) may open a server.
+  the local networks only, so a leaked key alone does not reach the tools. A
+  server opened from the status page is the exception: for it, the key is the
+  only guard. Whoever may open the status page may open a server.
 - **A model request cannot run MCP tools**: one whose `tools` name a server
-  of this gateway (`litellm_proxy/mcp/<name>`, or a URL ending in
-  `/mcp/<name>`) is refused with 403. LiteLLM would otherwise run that
-  server's tools itself, behind `/v1`, out of reach of the LAN rule.
+  of this gateway is refused with 403, so a model call never bypasses the
+  local-network rule.
 - **Other services on this machine are out of reach**: LiteLLM may connect
   only to its database, DNS, its own MCP server and the ports listed in the
   panel, not to LDAP, Redis, the YunoHost API or another app.

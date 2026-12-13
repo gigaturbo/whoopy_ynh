@@ -1,25 +1,28 @@
 # MCP servers
 
-The tool servers Whoopy publishes. A client adds one as an MCP server over
-Streamable HTTP, at `https://<domain>/mcp/<name>`, with a Whoopy token as
-Bearer. A call without a token gets a 401, never the portal.
+MCP lets an AI client use tools: wake the Ollama server, read documents,
+search the web. Whoopy publishes each MCP server at `https://<domain>/mcp/<name>`.
+All of this is optional: the model API works without it.
 
-**Two checks, by two parts.** A call reaches a server only if both pass:
+A client adds a server over Streamable HTTP, at `https://<domain>/mcp/<name>`,
+with a Whoopy key as Bearer. A call without a key gets a 401.
 
-- **Where from: Whoopy.** A server answers the panel's
-  [LAN ranges](config.md#lan-ranges) only, unless its "From the internet"
-  box is ticked on the status page (MCP Servers tab). nginx asks the wake
-  daemon at each outside call; anything else gets a 403.
-- **Which key: LiteLLM.** A server with "Every key" ticked takes any Whoopy
-  token. Without it, only the keys granted that server: in LiteLLM's admin
-  page, Virtual Keys, a key's MCP servers.
+## Who may call a server
 
-The LLM API under `/v1` is not affected by either. It does not reach the
-MCP servers either: a model request whose `tools` name one (`{"type":
-"mcp", "server_url": "litellm_proxy/mcp/<name>"}`) is refused with 403. A
-client calls `/mcp/<name>` itself.
+A call needs both:
 
-**From the internet.** Away from home, either connect through the VPN, or
+| Check | Default | Changed on |
+|---|---|---|
+| **Where from** | the [LAN ranges](config.md#lan-ranges) only; anyone else gets a 403 | the status page, MCP Servers tab, "From the internet" |
+| **Which key** | every key | the same tab, "Every key"; untick it to allow only the keys granted the server (LiteLLM's admin page, Virtual Keys, a key's MCP servers) |
+
+A model request under `/v1` cannot use the MCP servers: one whose `tools`
+name a server of this gateway is refused with 403. The client calls
+`/mcp/<name>` itself.
+
+## From the internet
+
+Away from home, either connect through the VPN, or
 tick the server's "From the internet" box. Then:
 
 - **Use exactly `/mcp/<name>`.** Other forms of the address
@@ -35,7 +38,9 @@ tick the server's "From the internet" box. Then:
 - **If the wake service is down**, outside calls fail (500); the LAN ranges
   still get in.
 
-**Tool names.** Each tool is named `<server>-<tool>`: LiteLLM puts the
+## Tool names
+
+Each tool is named `<server>-<tool>`: LiteLLM puts the
 server's name and a `-` in front of the name the app gives it. The tables
 below use that full name. Each app's own documentation uses the bare name
 (`read_file` there is `docs-read_file` here).
@@ -106,19 +111,8 @@ the loopback ports. The package's own server cannot be changed there.
 
 ### With the API
 
-The same can be done with the API, as an admin, from the LAN ranges:
-
-```bash
-curl https://<domain>/v1/mcp/server -H "Authorization: Bearer <master key>" \
-  -H "Content-Type: application/json" -d @server.json
-```
-
-where `server.json` holds `server_name`, `url`, `"transport": "http"`,
-`"auth_type": "bearer_token"`, `"credentials": {"auth_value": "<token>"}` and
-`allow_all_keys`. A `server_id` given there is kept: keys granted a server
-keep their grant when it is re-created with the same id. A new token needs no
-re-creation: `PUT` on the same route, with only `server_id`,
-`"auth_type": "bearer_token"` and `credentials`.
+LiteLLM's own `/v1/mcp/server` route does the same, as an admin with the
+master key, from the LAN ranges. See LiteLLM's API reference at `/docs`.
 
 Database servers travel in Whoopy's backup with the rest of the database.
 

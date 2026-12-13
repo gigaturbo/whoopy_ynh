@@ -1,7 +1,7 @@
 # Configuration
 
-Settings that change after install live in two places, split by who may
-change them.
+Every setting, where it is changed, and its default. Settings that change
+after install live in two places, split by who may change them.
 
 - **The status page** (`/`, its Config tab): how the wake behaves and how long
   a model stays loaded. Anyone in the group allowed to open the page may
@@ -13,7 +13,7 @@ change them.
 
 | Setting | Default | Effect |
 |---|---|---|
-| Wake the Ollama server | off | wake it when a request arrives and it does not answer |
+| Wake the Ollama server | off | wake it when a request arrives and it does not answer; off, requests go straight to it |
 | MAC address | empty | its card with Wake-on-LAN enabled; needed to switch the wake on |
 | Broadcast address | `255.255.255.255` | where the wake packet goes; the subnet's own broadcast if the server has several networks |
 | Seconds to wait | `90` | 10 to 540; past it the request fails with a 503 |
@@ -79,19 +79,17 @@ route.
 
 ### LAN ranges
 
-Addresses or networks separated by spaces. The default holds the private
-networks only: `127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16
-fc00::/7`. Anything else is refused, since the list is written into nginx.
+Addresses or networks separated by spaces, written into nginx; anything else
+is refused. The default is the private networks: `127.0.0.0/8 ::1 10.0.0.0/8
+172.16.0.0/12 192.168.0.0/16 fc00::/7`. A VPN with private addresses is
+covered by it.
 
-- **Add your public IPv6 prefix.** Home devices on IPv6 use public addresses,
-  which the default does not cover. The prefix your router delegates can
-  change: update it here when it does.
-- **The VPN** is covered by the default if its addresses are private.
-- **Through the router's public IPv4,** a home device arrives from the
-  router's own LAN address, so it counts as local. If the router ever hid
-  the real source of traffic from the internet in the same way, the internet
-  would count as local too. The Whoopy token is still required, which is why
-  both checks stay.
+- **Add your public IPv6 prefix** if home devices use IPv6: their addresses
+  are public, so the default misses them. Update it when your provider
+  changes the prefix.
+- **A home device reaching the server through the router's public IPv4**
+  arrives from the router's LAN address, so it counts as local. The key is
+  still required.
 
 ```bash
 sudo yunohost app config set whoopy main.access.lan_ranges -v "127.0.0.0/8 ::1 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7 <your-prefix>/60"

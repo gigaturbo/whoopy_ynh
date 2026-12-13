@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- [x] **DOC** first steps shown after install, a short admin manual in the webadmin, and the docs rewritten as a manual
+
 ## 0.6.1~ynh1 (2026-12-04)
 
 - [x] **DOC** the page, the CLI, the MCP tools and the docs call the woken machine the Ollama server, and a proxy in front of Ollama a proxy; Speaches is added by its own address
