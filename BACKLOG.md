@@ -19,22 +19,6 @@ None open.
 
 ## Features
 
-### F-P-13 · `docs-transcribe` on Whisper large v3 turbo
-
-`todo` `medium` `filed 2026-12-13`
-
-The alias sends cheruby-docs transcriptions to
-`openai/guillaumekln/faster-whisper-medium`. Measured on the desktop on
-2026-12-13 over 79 min of French recordings, medium made 17 known bakery
-mishearings where turbo made 4, at 19x real time against 26x, and turbo fits
-beside Gemma 4 12B 64K (10.1 GB of 11). Froaky's Transcribe tab defaults to
-turbo, and Speaches restarts (about 20 s) each time the model of a task
-changes, so the two clients now swap it back and forth.
-
-**Do:** point `docs-transcribe` at
-`openai/deepdml/faster-whisper-large-v3-turbo-ct2` with `/model/update` (the
-id keeps its case), then transcribe one recording through cheruby-docs.
-
 ### F-W-5 · the Ollama address optional
 
 `todo` `medium` `filed 2026-12-13`
@@ -96,6 +80,7 @@ Changed under it: the failed wake's reason now names the AI machine (0.7.0). Las
 
 ## Closed
 
+- `F-P-13` done 2026-12-13 · `docs-transcribe` points at `openai/deepdml/faster-whisper-large-v3-turbo-ct2` (PATCH `/model/<id>/update`, same id and address); a French sentence spoken by Speaches through Whoopy came back word for word in 4.6 s, Speaches holding turbo
 - `T-P-6` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2 in a browser on the daemon's loopback port with LiteLLM's sign-in: the package's two routes with no Remove, a taken prefix refused, the loopback warning, a server added on the proxy's `/v1` with its key never shown, listed and a chat 200, removed and gone; the first run on 0.7.0~ynh1 found one row per model with a Remove that dropped the whole server
 - `T-M-11` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2, same setup: signed out asks to sign in; the six servers listed, `whoopy` from the package; `tm11check` added, 4 tools with a key, 401 without; removed, gone, refused by the gateway
 - `F-W-4` done 2026-12-13 · a check address in the wake settings (empty: Ollama's `/api/version`), suggested from `/model/info` on the Config tab; asleep, starting and awake on the page, the CLI and the MCP tools; without a MAC, reachable or not and no Wake (0.7.0~ynh1)
