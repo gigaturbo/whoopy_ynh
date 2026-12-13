@@ -36,6 +36,10 @@ pub struct Settings {
     /// How long Ollama keeps a model loaded after a request through Whoopy,
     /// e.g. `5m`; empty leaves Ollama's own setting. Read by the hook.
     pub keep_alive: String,
+    /// What answers once the AI machine is ready, e.g. llama.cpp's
+    /// `<base>/v1/models`; its host is the machine requests wake. Empty: the
+    /// Ollama address's `/api/version`.
+    pub check_url: String,
     /// The MCP servers nginx lets through from anywhere, a key still needed.
     /// Changed one at a time with `toggle_public`, never by a full save.
     pub mcp_public: Vec<String>,
@@ -49,6 +53,7 @@ impl Default for Settings {
             wol_broadcast: Ipv4Addr::BROADCAST,
             wake_timeout_s: 90,
             keep_alive: String::new(),
+            check_url: String::new(),
             mcp_public: Vec::new(),
         }
     }
@@ -63,7 +68,7 @@ impl Settings {
             );
         }
         if self.wol_enabled && self.wol_mac.is_empty() {
-            return Err("A MAC address is needed to wake the Ollama server.".into());
+            return Err("A MAC address is needed to wake the AI machine.".into());
         }
         if !(MIN_TIMEOUT_S..=MAX_TIMEOUT_S).contains(&self.wake_timeout_s) {
             return Err(format!(
@@ -73,6 +78,12 @@ impl Settings {
         if !keep_alive_ok(&self.keep_alive) {
             return Err(
                 "How long a model stays loaded is a number then s, m or h, e.g. 5m, or empty."
+                    .into(),
+            );
+        }
+        if !check_url_ok(&self.check_url) {
+            return Err(
+                "The check address is empty or an http(s) address with a host, no user, no ?query, up to 256 characters."
                     .into(),
             );
         }
@@ -130,6 +141,24 @@ fn server_name_ok(n: &str) -> bool {
         && !["sse", "proxy", "enabled"].contains(&n.to_ascii_lowercase().as_str())
 }
 
+/// Empty, or an http(s) URL with a host and nothing secret in it: the page
+/// and the MCP tools show it.
+fn check_url_ok(s: &str) -> bool {
+    if s.is_empty() {
+        return true;
+    }
+    let Ok(url) = reqwest::Url::parse(s) else {
+        return false;
+    };
+    s.len() <= 256
+        && matches!(url.scheme(), "http" | "https")
+        && url.host().is_some()
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.query().is_none()
+        && url.fragment().is_none()
+}
+
 /// Empty, or digits then s, m or h: what Ollama's keep_alive takes, minus
 /// the negative and bare-number forms nobody needs here.
 fn keep_alive_ok(s: &str) -> bool {
@@ -151,6 +180,7 @@ mod tests {
             wol_broadcast: Ipv4Addr::new(192, 168, 1, 255),
             wake_timeout_s: 120,
             keep_alive: "5m".into(),
+            check_url: "http://192.168.1.20:8080/v1/models".into(),
             mcp_public: vec!["docs".into(), "web".into()],
         }
     }
@@ -194,6 +224,21 @@ mod tests {
             },
         ]
         .into_iter()
+        .chain(
+            [
+                "192.168.1.20:8080",
+                "ftp://h/x",
+                "http://",
+                "http://u:p@h/x",
+                "http://h/x?key=1",
+                "http://h/x#a",
+                &format!("http://h/{}", "a".repeat(250)),
+            ]
+            .map(|c| Settings {
+                check_url: c.into(),
+                ..valid()
+            }),
+        )
         .chain(
             [
                 "",
@@ -246,7 +291,9 @@ mod tests {
         assert!(!path.with_extension("tmp").exists());
         // A partial file takes the defaults for what it lacks.
         std::fs::write(&path, r#"{"wol_mac": "aa:bb:cc:dd:ee:ff"}"#).unwrap();
-        assert_eq!(Settings::load(&path).unwrap().wake_timeout_s, 90);
+        let partial = Settings::load(&path).unwrap();
+        assert_eq!(partial.wake_timeout_s, 90);
+        assert_eq!(partial.check_url, "");
         // A file that would not pass the page is refused, not half used.
         std::fs::write(&path, r#"{"wake_timeout_s": 5}"#).unwrap();
         assert!(Settings::load(&path).is_err());

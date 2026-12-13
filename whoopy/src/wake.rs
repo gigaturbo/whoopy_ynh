@@ -1,6 +1,6 @@
-//! Waking the Ollama server: one wake at a time, shared by every caller.
+//! Waking the AI machine: one wake at a time, shared by every caller.
 //!
-//! A wake probes Ollama, sends a Wake-on-LAN packet while it does not answer,
+//! A wake probes the check address, sends a Wake-on-LAN packet while it does not answer,
 //! resends it every `RESEND`, and gives up after the timeout. A success is
 //! trusted for `FRESH`, so a burst of requests costs one probe; a failure is
 //! remembered for `DOWN`, so a burst during an outage fails fast.
@@ -26,8 +26,9 @@ pub const DOWN: Duration = Duration::from_secs(15);
 
 /// What a wake needs from the outside world, so tests can fake it.
 pub trait Machine: Send + Sync + 'static {
-    /// True when Ollama answers. Must load no model.
-    fn up(&self) -> impl Future<Output = bool> + Send;
+    /// True when the check address answers (empty: Ollama's). Must load no
+    /// model.
+    fn up(&self, check: &str) -> impl Future<Output = bool> + Send;
     fn send_packet(&self, mac: &str, broadcast: Ipv4Addr) -> io::Result<()>;
 }
 
@@ -94,7 +95,7 @@ impl<M: Machine> Waker<M> {
         self.state.lock().unwrap().last.clone()
     }
 
-    /// Returns once Ollama answers or the wake gives up. `manual` is a wake
+    /// Returns once the machine answers or the wake gives up. `manual` is a wake
     /// asked for by hand (panel, CLI, MCP): it runs even when waking on
     /// requests is off. A caller that gives up does not cancel the wake.
     pub async fn ensure_awake(self: &Arc<Self>, manual: bool) -> Outcome {
@@ -156,9 +157,12 @@ impl<M: Machine> Waker<M> {
         let timeout = Duration::from_secs(settings.wake_timeout_s);
         let start = Instant::now();
         let mut last_sent: Option<Instant> = None;
-        let mut reason = format!("Ollama did not answer within {} s", timeout.as_secs());
+        let mut reason = format!(
+            "the AI machine did not answer within {} s",
+            timeout.as_secs()
+        );
         while start.elapsed() < timeout {
-            if self.machine.up().await {
+            if self.machine.up(&settings.check_url).await {
                 reason.clear();
                 break;
             }
@@ -189,7 +193,7 @@ impl<M: Machine> Waker<M> {
             } else {
                 state.down_until = Some(now + DOWN);
             }
-            // A run that found Ollama up sent nothing: not a wake to report.
+            // A run that found the machine up sent nothing: not a wake to report.
             if last_sent.is_some() || !ok {
                 state.last = Some(LastWake {
                     started,
@@ -255,7 +259,7 @@ mod tests {
     }
 
     impl Machine for Fake {
-        async fn up(&self) -> bool {
+        async fn up(&self, _: &str) -> bool {
             let n = self.probes.fetch_add(1, Ordering::SeqCst);
             self.up_after.is_some_and(|k| n >= k)
         }

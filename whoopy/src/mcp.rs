@@ -1,5 +1,5 @@
 //! The MCP tools. None takes an argument and none changes a setting: a
-//! steered model can wake the Ollama server, which a chat request does anyway, and
+//! steered model can wake the AI machine, which a chat request does anyway, and
 //! read model names and the wake settings. Changing them is the page's and
 //! the CLI's.
 
@@ -11,7 +11,11 @@ use rmcp::{
     tool, tool_handler, tool_router,
 };
 
-use crate::{ollama::Ollama, settings::Settings, wake::Waker};
+use crate::{
+    ollama::{Ollama, Reach},
+    settings::Settings,
+    wake::Waker,
+};
 
 #[derive(Clone)]
 pub struct Tools {
@@ -25,7 +29,7 @@ fn text(s: String) -> Result<CallToolResult, ErrorData> {
 #[tool_router]
 impl Tools {
     #[tool(
-        description = "Wake the Ollama server (the machine that runs the local models) \
+        description = "Wake the AI machine (the one that runs the local models) \
         and wait until it answers, up to the configured timeout. Chat requests to a local \
         model already wake it; use this to wake it ahead of time."
     )]
@@ -33,28 +37,39 @@ impl Tools {
         let out = self.waker.ensure_awake(true).await;
         if out.ok {
             return text(format!(
-                "The Ollama server is awake (waited {} s).",
+                "The AI machine is awake (waited {} s).",
                 out.seconds
             ));
         }
         Ok(CallToolResult::error(vec![ContentBlock::text(format!(
-            "The Ollama server did not wake: {}.",
+            "The AI machine did not wake: {}.",
             out.reason
         ))]))
     }
 
     #[tool(
-        description = "Tell whether the Ollama server is awake, which models it has in \
+        description = "Tell whether the AI machine is awake, which models Ollama has in \
         memory, and how the last wake went. Never wakes it."
     )]
     async fn status(&self) -> Result<CallToolResult, ErrorData> {
-        let ollama = self.waker.machine();
-        let mut lines = vec![match ollama.loaded().await {
-            Some(models) if models.is_empty() => "Awake, no model in memory.".to_string(),
-            Some(models) => format!("Awake. In memory: {}.", models.join(", ")),
-            None if self.waker.waking() => "Waking up.".to_string(),
-            None => "Asleep or unreachable.".to_string(),
-        }];
+        let machine = self.waker.machine();
+        let check = self.waker.settings().check_url;
+        let mut lines = vec![
+            match machine.reach(&check).await {
+                Reach::Up => "Awake.",
+                _ if self.waker.waking() => "Waking up.",
+                Reach::Starting => "On, its server is starting.",
+                Reach::Down => "Asleep or unreachable.",
+            }
+            .to_string(),
+        ];
+        match machine.loaded().await {
+            Some(models) if models.is_empty() => {
+                lines.push("Ollama has no model in memory.".into())
+            }
+            Some(models) => lines.push(format!("Ollama has in memory: {}.", models.join(", "))),
+            None => {}
+        }
         if let Some(last) = self.waker.last() {
             lines.push(match last.outcome.ok {
                 true => format!("Last wake: answered after {} s.", last.outcome.seconds),
@@ -76,8 +91,8 @@ impl Tools {
     }
 
     #[tool(
-        description = "Show the wake settings: whether requests wake the Ollama server, \
-        its MAC and broadcast address, the wake timeout, how long a model stays loaded, \
+        description = "Show the wake settings: whether requests wake the AI machine, \
+        the address that tells it is ready, its MAC and broadcast address, the wake timeout, how long a model stays loaded, \
         and the MCP servers open from the internet. Read-only."
     )]
     async fn settings(&self) -> Result<CallToolResult, ErrorData> {
@@ -93,8 +108,12 @@ pub fn describe(s: &Settings) -> String {
     };
     [
         format!(
-            "Requests wake the Ollama server: {}",
+            "Requests wake the AI machine: {}",
             if s.wol_enabled { "yes" } else { "no" }
+        ),
+        format!(
+            "Checked at: {}",
+            or_none(&s.check_url, "the Ollama address")
         ),
         format!("MAC address: {}", or_none(&s.wol_mac, "none")),
         format!("Broadcast address: {}", s.wol_broadcast),

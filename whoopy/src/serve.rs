@@ -2,12 +2,12 @@
 //! server on loopback, and the status page on loopback.
 //!
 //! Socket routes, all JSON:
-//!   POST /ensure  a request is about to reach Ollama; wakes only if enabled
+//!   POST /ensure  a request is about to reach the AI machine; wakes only if enabled
 //!   POST /wake    a wake asked for by hand; runs even when disabled
-//!   GET  /status  awake or not, waking, the last wake
+//!   GET  /status  up, starting or down, waking, the last wake
 //!   GET  /settings  the wake settings; the hook reads keep_alive there
 //!   POST /settings  as the page's POST /whoopy/settings; root only, the CLI's
-//! /ensure and /wake answer 200 once Ollama answers, 503 when the wake fails.
+//! /ensure and /wake answer 200 once the machine answers, 503 when the wake fails.
 //!
 //! Page routes, behind the portal's main permission through nginx:
 //!   GET  /                 the page (WHOOPY_WEB_PAGE)
@@ -48,7 +48,7 @@ use crate::{
     mcp::Tools,
     ollama::Ollama,
     settings::Settings,
-    wake::{Machine, Outcome, Waker},
+    wake::{Outcome, Waker},
 };
 
 type Shared = Arc<Waker<Ollama>>;
@@ -233,7 +233,7 @@ async fn require_root(ConnectInfo(peer): ConnectInfo<Peer>, req: Request, next: 
 }
 
 /// A browser sends a custom header only from a script on the same origin:
-/// a form on another site cannot wake the Ollama server with the admin's session.
+/// a form on another site cannot wake the AI machine with the admin's session.
 fn from_page(headers: &HeaderMap) -> bool {
     headers.get("x-whoopy").is_some_and(|v| v == "1")
 }
@@ -362,10 +362,13 @@ fn apply(w: &Shared, file: &Path, new: Settings) -> Response {
 }
 
 async fn status(State(w): State<Shared>) -> Response {
-    let up = w.machine().up().await;
+    let s = w.settings();
+    let machine = w.machine();
     Json(json!({
-        "enabled": w.settings().wol_enabled,
-        "up": up,
+        "state": machine.reach(&s.check_url).await,
+        "enabled": s.wol_enabled,
+        "can_wake": !s.wol_mac.is_empty(),
+        "check": machine.check_address(&s.check_url),
         "waking": w.waking(),
         "last": w.last(),
     }))

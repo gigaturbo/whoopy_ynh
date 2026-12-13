@@ -1,4 +1,5 @@
-//! The Ollama server: its HTTP API and its Wake-on-LAN packet.
+//! The AI machine as Whoopy sees it: Ollama's HTTP API, the check that the
+//! machine is ready, and its Wake-on-LAN packet.
 
 use std::{
     io,
@@ -6,7 +7,7 @@ use std::{
     time::Duration,
 };
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::wake::{Machine, parse_mac, send_magic_packet};
 
@@ -22,6 +23,19 @@ pub struct Ollama {
     /// Sent as a Bearer token, for a proxy that asks for one.
     key: Option<String>,
     http: reqwest::Client,
+}
+
+/// How far the AI machine is from answering.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Reach {
+    /// The check address answers.
+    Up,
+    /// The machine's network answers (a connection, or a refusal), its
+    /// server not yet.
+    Starting,
+    /// Nothing answers: asleep, off or out of reach.
+    Down,
 }
 
 #[derive(Deserialize)]
@@ -58,6 +72,37 @@ impl Ollama {
         }
     }
 
+    /// The address checked: the saved one, or Ollama's `/api/version`.
+    pub fn check_address(&self, check: &str) -> String {
+        match check {
+            "" => format!("{}/api/version", self.url),
+            c => c.to_owned(),
+        }
+    }
+
+    /// Up, or else whether the machine's network answers on the check port.
+    pub async fn reach(&self, check: &str) -> Reach {
+        if self.up(check).await {
+            return Reach::Up;
+        }
+        let Some(addr) = reqwest::Url::parse(&self.check_address(check))
+            .ok()
+            .and_then(|u| {
+                Some((
+                    u.host_str()?.trim_matches(['[', ']']).to_owned(),
+                    u.port_or_known_default()?,
+                ))
+            })
+        else {
+            return Reach::Down;
+        };
+        match tokio::time::timeout(PROBE_TIMEOUT, tokio::net::TcpStream::connect(addr)).await {
+            Ok(Ok(_)) => Reach::Starting,
+            Ok(Err(e)) if e.kind() == io::ErrorKind::ConnectionRefused => Reach::Starting,
+            _ => Reach::Down,
+        }
+    }
+
     /// Installed models (`/api/tags`), or None when Ollama does not answer.
     pub async fn installed(&self) -> Option<Vec<String>> {
         self.list("/api/tags").await
@@ -82,10 +127,22 @@ impl Ollama {
 }
 
 impl Machine for Ollama {
-    // /api/version loads no model, so it does not keep the machine awake.
-    async fn up(&self) -> bool {
-        let resp = self.get("/api/version", PROBE_TIMEOUT).send().await;
-        resp.is_ok_and(|r| r.status().is_success())
+    // /api/version and /v1/models load no model, so they do not keep the
+    // machine awake. A saved address is up on any answer below 500: a
+    // proxy's 401 means it runs, a server still loading answers 503. The
+    // Ollama key goes only to the Ollama address's host and port.
+    async fn up(&self, check: &str) -> bool {
+        if check.is_empty() {
+            let resp = self.get("/api/version", PROBE_TIMEOUT).send().await;
+            return resp.is_ok_and(|r| r.status().is_success());
+        }
+        let mut req = self.http.get(check).timeout(PROBE_TIMEOUT);
+        if let Some(key) = &self.key
+            && same_origin(check, &self.url)
+        {
+            req = req.bearer_auth(key);
+        }
+        req.send().await.is_ok_and(|r| r.status().as_u16() < 500)
     }
 
     fn send_packet(&self, mac: &str, broadcast: Ipv4Addr) -> io::Result<()> {
@@ -95,6 +152,14 @@ impl Machine for Ollama {
         let mac = parse_mac(mac)
             .ok_or_else(|| io::Error::other(format!("not a MAC address: {mac:?}")))?;
         send_magic_packet(mac, SocketAddr::new(broadcast.into(), 9))
+    }
+}
+
+/// Same scheme, host and port.
+fn same_origin(a: &str, b: &str) -> bool {
+    match (reqwest::Url::parse(a), reqwest::Url::parse(b)) {
+        (Ok(a), Ok(b)) => a.origin() == b.origin(),
+        _ => false,
     }
 }
 
@@ -108,6 +173,10 @@ mod tests {
 
     /// Answers one request with a model list, and returns that request's head.
     async fn stub() -> (String, tokio::task::JoinHandle<String>) {
+        stub_status("200 OK").await
+    }
+
+    async fn stub_status(status: &'static str) -> (String, tokio::task::JoinHandle<String>) {
         let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}", listener.local_addr().unwrap());
         let task = tokio::spawn(async move {
@@ -116,7 +185,7 @@ mod tests {
             let n = conn.read(&mut buf).await.unwrap();
             let body = r#"{"models":[{"name":"m:1"}]}"#;
             let reply = format!(
-                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                "HTTP/1.1 {status}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
                 body.len()
             );
             conn.write_all(reply.as_bytes()).await.unwrap();
@@ -138,9 +207,53 @@ mod tests {
     #[tokio::test]
     async fn no_key_no_header() {
         let (url, task) = stub().await;
-        assert!(Ollama::new(&url, None).up().await);
+        assert!(Ollama::new(&url, None).up("").await);
         let head = task.await.unwrap();
         assert!(head.starts_with("get /api/version "), "{head}");
         assert!(!head.contains("authorization"), "{head}");
+    }
+
+    #[tokio::test]
+    async fn a_saved_address_is_up_below_500() {
+        let (url, task) = stub_status("401 Unauthorized").await;
+        let ollama = Ollama::new("http://192.0.2.1:11434", Some("k1".into()));
+        assert!(ollama.up(&format!("{url}/v1/models")).await);
+        let head = task.await.unwrap();
+        assert!(head.starts_with("get /v1/models "), "{head}");
+        // Another host than Ollama's: no key.
+        assert!(!head.contains("authorization"), "{head}");
+
+        let (url, task) = stub_status("503 Service Unavailable").await;
+        let check = format!("{url}/v1/models");
+        assert!(!ollama.up(&check).await);
+        task.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn the_key_goes_to_the_ollama_host_only() {
+        let (url, task) = stub_status("200 OK").await;
+        let ollama = Ollama::new(&format!("{url}/api/ollama"), Some("k1".into()));
+        assert!(ollama.up(&format!("{url}/api/speaches/v1/models")).await);
+        let head = task.await.unwrap();
+        assert!(head.contains("authorization: bearer k1\r\n"), "{head}");
+    }
+
+    #[tokio::test]
+    async fn starting_when_the_network_answers() {
+        // A server answering 503: the machine is on, its server not ready.
+        let (url, task) = stub_status("503 Service Unavailable").await;
+        let ollama = Ollama::new("http://192.0.2.1:11434", None);
+        let check = format!("{url}/v1/models");
+        // reach probes, then connects: the stub answers the probe only, and
+        // the closed listener refuses the connect, which is starting too.
+        assert_eq!(ollama.reach(&check).await, Reach::Starting);
+        task.await.unwrap();
+        // A port nothing listens on: refused, so the machine is on.
+        let free = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = free.local_addr().unwrap().port();
+        drop(free);
+        let closed = format!("http://127.0.0.1:{port}/v1/models");
+        assert_eq!(ollama.reach(&closed).await, Reach::Starting);
+        assert_eq!(ollama.reach("not a url").await, Reach::Down);
     }
 }

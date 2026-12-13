@@ -1,24 +1,26 @@
-"""Have the Ollama server woken before LiteLLM sends it a request.
+"""Have the AI machine woken before LiteLLM sends it a request.
 
 Loaded by LiteLLM from `litellm_settings.callbacks` ("whoopy_wake.handler"),
 from the directory of config.yaml. The waking itself is done by the wake
 daemon (whoopy-wake.service): this hook asks it over its socket, and the
-daemon answers once Ollama does, at once when waking is off, or with 503 when
-the wake fails. The daemon holds the shared wake, the wake settings (changed
+daemon answers once the machine does, at once when waking is off, or with
+503 when the wake fails. The daemon holds the shared wake, the wake settings (changed
 on the status page) and the timers.
 
 From the service environment:
 
     WHOOPY_OLLAMA_URL       Ollama's address, or a proxy's prefix
-                            in front of it; its host is the Ollama server
+                            in front of it; its host is the AI machine unless
+                            the page saves a check address
     WHOOPY_OLLAMA_KEY       the proxy's key, sent as Bearer ("none": no key)
     WHOOPY_SOCKET           the daemon's socket (default /run/whoopy/wake.sock)
 
 Two entry points, because LiteLLM has two request paths:
 - model calls go through the router, which hands `async_pre_call_check` the
   deployment it picked. Only a deployment whose api_base is on the AI
-  server's host wakes: Ollama, and any database model there, such as
-  a Speaches server on the same machine.
+  machine's host wakes: Ollama, and any database model there, such as
+  a Speaches server on the same machine. That host is the check address's,
+  read from the daemon's settings, or the Ollama address's.
 - a tool call reaches `async_pre_call_hook` as call_type "call_mcp_tool",
   and wakes only for a server in WAKE_MCP_SERVERS.
 
@@ -35,7 +37,7 @@ MCP is reached at `/mcp/<name>` only. The test is LiteLLM's own, the one its
 three gateway routes use, so a new URL form stays covered.
 
 It sets the page's keep_alive on requests to the ollama/ and ollama-embed/
-routes that carry none, read from the daemon at most every KEEP_ALIVE_TTL.
+routes that carry none, read from the daemon at most every SETTINGS_TTL.
 Ollama honours it on chat only: on ollama-embed/, which goes through its
 OpenAI embeddings route, it keeps the model its own default time.
 
@@ -64,16 +66,16 @@ from litellm.responses.mcp.litellm_proxy_mcp_handler import LiteLLM_Proxy_MCP_Ha
 OLLAMA_URL = os.environ.get("WHOOPY_OLLAMA_URL", "").rstrip("/")
 _key = os.environ.get("WHOOPY_OLLAMA_KEY", "")
 OLLAMA_HEADERS = {"Authorization": f"Bearer {_key}"} if _key not in ("", "none") else {}
-AI_HOST = urlsplit(OLLAMA_URL).hostname
+OLLAMA_HOST = urlsplit(OLLAMA_URL).hostname
 SOCKET = os.environ.get("WHOOPY_SOCKET", "/run/whoopy/wake.sock")
 # Past the daemon's longest timeout (MAX_TIMEOUT_S in its settings.rs), so its
 # own 503 and reason arrive first.
 WAIT_S = 540 + 10
 # The model routes config.yaml points at Ollama.
 OLLAMA_ROUTES = ("ollama/", "ollama-embed/")
-KEEP_ALIVE_TTL = 10.0
+SETTINGS_TTL = 10.0
 
-# The `mcp_servers` names in config.yaml that run on the Ollama server; none
+# The `mcp_servers` names in config.yaml that run on the AI machine; none
 # today. A server on this host, whoopy or any other, must never be listed.
 WAKE_MCP_SERVERS: set[str] = set()
 
@@ -144,30 +146,36 @@ class WakeOnLan(CustomLogger):
             base_url="http://whoopy",
             timeout=WAIT_S,
         )
-        self._keep_alive = ""
-        self._keep_alive_until = 0.0
+        self._settings_cache = {}
+        self._settings_until = 0.0
 
-    async def _keep_alive_setting(self):
-        """The page's keep_alive, "" when unset or the daemon does not answer."""
-        if time.monotonic() < self._keep_alive_until:
-            return self._keep_alive
+    async def _settings(self):
+        """The daemon's settings, {} when it does not answer."""
+        if time.monotonic() < self._settings_until:
+            return self._settings_cache
         try:
             resp = await self._client.get("/settings", timeout=2)
-            self._keep_alive = resp.json().get("keep_alive") or ""
-        except (httpx.HTTPError, ValueError, AttributeError):
-            self._keep_alive = ""
-        self._keep_alive_until = time.monotonic() + KEEP_ALIVE_TTL
-        return self._keep_alive
+            settings = resp.json()
+            self._settings_cache = settings if isinstance(settings, dict) else {}
+        except (httpx.HTTPError, ValueError):
+            self._settings_cache = {}
+        self._settings_until = time.monotonic() + SETTINGS_TTL
+        return self._settings_cache
+
+    async def _ai_host(self):
+        """The AI machine's host: the check address's, else Ollama's."""
+        check = (await self._settings()).get("check_url") or ""
+        return urlsplit(check).hostname if check else OLLAMA_HOST
 
     async def _not_awake(self):
-        """None once Ollama answers, or when nothing needs waking; else why not."""
+        """None once the machine answers, or when nothing needs waking; else why not."""
         try:
             resp = await self._client.post("/ensure")
         except httpx.TimeoutException:
-            return f"The Ollama server did not answer within {int(WAIT_S)} s."
+            return f"The AI machine did not answer within {int(WAIT_S)} s."
         except httpx.TransportError as err:
-            # Daemon down or restarting: let the request through. If Ollama
-            # is awake it answers; if not, the client gets the connection error.
+            # Daemon down or restarting: let the request through. If the
+            # machine is awake it answers; if not, the client gets the connection error.
             log.error("whoopy-wake did not answer (%s); request sent unwoken", type(err).__name__)
             return None
         if resp.status_code == 200:
@@ -176,11 +184,12 @@ class WakeOnLan(CustomLogger):
             reason = resp.json().get("reason") or "no reason given"
         except ValueError:
             reason = f"HTTP {resp.status_code}"
-        return f"The Ollama server did not wake: {reason}."
+        return f"The AI machine did not wake: {reason}."
 
     async def async_pre_call_check(self, deployment, parent_otel_span):
         params = deployment.get("litellm_params") or {}
-        if not AI_HOST or urlsplit(params.get("api_base") or "").hostname != AI_HOST:
+        host = urlsplit(params.get("api_base") or "").hostname
+        if not host or host != await self._ai_host():
             return None
         reason = await self._not_awake()
         if reason is None:
@@ -200,7 +209,7 @@ class WakeOnLan(CustomLogger):
                 )
             model = data.get("model")
             if isinstance(model, str) and model.startswith(OLLAMA_ROUTES) and "keep_alive" not in data:
-                keep_alive = await self._keep_alive_setting()
+                keep_alive = (await self._settings()).get("keep_alive") or ""
                 if keep_alive:
                     data["keep_alive"] = keep_alive
             return data
