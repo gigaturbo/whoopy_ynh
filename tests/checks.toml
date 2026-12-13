@@ -26,6 +26,11 @@ tier = 1
 run = "python3 -I tests/check_panel.py"
 covers = ["config_panel.toml"]
 
+[check.config]
+tier = 1
+run = "python3 -I tests/check_config.py"
+covers = ["conf/config.yaml", "tests/check_config.py"]
+
 # Tier 2: the network.
 
 [check.audit]
@@ -102,6 +107,12 @@ covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "
 tier = 4
 id = "T-P-5"
 covers = ["conf/index.html", "conf/icons/**", "conf/nginx.conf", "whoopy/src/serve.rs"]
+
+[check.install-no-ollama]
+tier = 4
+id = "T-P-7"
+covers = ["manifest.toml", "conf/config.yaml", "conf/app.env", "conf/wake.env", "doc/POST_INSTALL.md",
+          "scripts/install", "scripts/_common.sh", "whoopy/src/ollama.rs"]
 
 [check.providers]
 tier = 4

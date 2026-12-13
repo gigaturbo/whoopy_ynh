@@ -3,6 +3,7 @@
 # Models and MCP servers added in the admin page live in the database, not here:
 # any other MCP server on this machine is added there, never in this file.
 
+{%- if ollama_url %}
 model_list:
   # Ollama's chat models, as ollama/<name>. The wake hook sets the status
   # page's keep_alive on these two routes.
@@ -25,6 +26,10 @@ model_list:
       api_key: os.environ/WHOOPY_OLLAMA_KEY
     model_info:
       mode: "embedding"
+{%- else %}
+# No Ollama address: every model server is added on the status page.
+model_list: []
+{%- endif %}
 
 {%- if whoopy_mcp != "off" %}
 mcp_servers:

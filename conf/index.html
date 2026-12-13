@@ -164,13 +164,15 @@ tbody tr[hidden]{display:none}
     <h2>AI machine</h2>
     <div class="state"><span id="dot" class="dot"></span><span id="state">Checking…</span></div>
     <dl>
-      <dt>Checked at</dt><dd id="check" class="mono">…</dd>
-      <dt>Requests</dt><dd id="enabled">…</dd>
+      <dt class="has-check">Checked at</dt><dd class="has-check mono" id="check">…</dd>
+      <dt class="has-check">Requests</dt><dd class="has-check" id="enabled">…</dd>
       <dt class="can-wake">Last wake</dt><dd class="can-wake" id="last">…</dd>
     </dl>
     <button id="wake" class="main can-wake" type="button">Wake</button>
     <p id="no-mac" class="hint" hidden>To wake it from here, save its MAC address on the
       <a href="#config">Config</a> tab.</p>
+    <p id="no-check" class="hint" hidden>No Ollama address is set: save the address that
+      answers once the machine is ready on the <a href="#config">Config</a> tab.</p>
     <p id="message" class="msg"></p>
   </section>
   <section class="panel span2" data-panel="providers" hidden>
@@ -240,7 +242,7 @@ tbody tr[hidden]{display:none}
     <form id="set-form" hidden>
       <label class="check"><input type="checkbox" name="wol_enabled">
         Wake the AI machine when a request needs it</label>
-      <label class="row"><span>Address that answers once the machine is ready; empty: the Ollama address</span>
+      <label class="row"><span>Address that answers once the machine is ready</span>
         <input type="url" name="check_url" list="check-suggestions" autocomplete="off"></label>
       <datalist id="check-suggestions"></datalist>
       <label class="row"><span>MAC address of its network card, the one with Wake-on-LAN on</span>
@@ -283,6 +285,18 @@ function chip(word, cls) {
 // Without a saved MAC nothing here can wake the machine: the words say
 // whether it answers, and Wake and the last wake are hidden.
 function show(st) {
+  const unset = st.state === "unset";
+  for (const el of document.querySelectorAll(".has-check")) el.hidden = unset;
+  $("no-check").hidden = !unset;
+  if (unset) {
+    $("dot").className = "dot";
+    chip("not set", "");
+    $("state").textContent = "No AI machine is set";
+    for (const el of document.querySelectorAll(".can-wake")) el.hidden = true;
+    $("no-mac").hidden = true;
+    checkDefault = "";
+    return;
+  }
   const state = st.state === "up" ? "up" : st.waking ? "waking" : st.state;
   $("dot").className = `dot ${state === "starting" ? "waking" : state}`;
   const words = st.can_wake
