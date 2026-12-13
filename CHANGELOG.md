@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0~ynh2 (2026-12-13)
+
+- [x] **FIX** the Providers tab lists one row per server: a `<prefix>/*` server showed one row per model, and Remove on any of them removed the whole server
+
 ## 0.7.0~ynh1 (2026-12-13)
 
 - [x] **FEAT** the AI machine is checked at an address of your choice, suggested from the model servers LiteLLM knows, so a machine without Ollama can be woken; the page tells asleep, starting and awake, and without a MAC only whether it answers (F-W-4)

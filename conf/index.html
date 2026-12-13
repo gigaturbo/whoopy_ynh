@@ -583,6 +583,8 @@ $("mcp-add").addEventListener("submit", async (ev) => {
 
 // Model servers: LiteLLM's models, each database one a wildcard `<prefix>/*`
 // on an OpenAI-style address. The ones from config.yaml have no Remove.
+// /v2/model/info gives one row per route: /model/info expands a wildcard into
+// one row per model, all with the route's id, so Remove would drop them all.
 const TAKEN = ["ollama", "ollama-embed"];
 let providerNames = [];
 
@@ -594,7 +596,7 @@ function onThisMachine(url) {
 async function listProviders() {
   let models;
   try {
-    models = (await litellm("GET", "/model/info")).data || [];
+    models = (await litellm("GET", "/v2/model/info")).data || [];
   } catch (e) {
     $("prov-list").replaceChildren();
     $("prov-table").hidden = true;
