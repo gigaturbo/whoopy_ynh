@@ -19,7 +19,32 @@ None open.
 
 ## Features
 
-None open.
+### F-P-14 · route the AI server's llama.cpp models
+
+`doing` `high` `filed 2026-12-14`
+
+froaky-ai-server now serves the chat and embedding models through llama.cpp,
+under the same names as the Ollama variants they were copied from, which are
+hidden in Ollama. LiteLLM has no route to them, so clients still go through
+`ollama/<name>`, slower and without llama.cpp's conversation kept across an
+unload.
+
+**Do:** add a `llamacpp/*` provider on `openai/*` at froaky's
+`/api/llamacpp/v1` (port 8970) with froaky's model token, and an embedding
+route for `embeddinggemma-300m-q8-2k` if the wildcard cannot embed; check the
+wake from asleep and that a model loading takes under nginx's 600 s; then
+move Hermes and RikkaHub to `llamacpp/<name>`, and say in `doc/api.md`
+which route serves what.
+
+**Done 2026-12-14:** the route (0.8.0~ynh2, after B-P-8), its 7 models
+listed, chat 200, embeddings 768 dimensions through the wildcard (no extra
+route), a cold load of `gemma4-12b-qat-128k` in 19 s; the docs. The wake from
+asleep is T-W-1, deferred: SSH sessions on the desktop kept it awake.
+
+**Left:** switch Hermes and RikkaHub (key "Blac AI", on
+`ollama/gemma4-12b-qat-64k:latest`) to `llamacpp/gemma4-12b-qat-64k`, with
+`reasoning_effort: "none"` where thinking should be off: llama.cpp ignores
+`think: false`.
 
 ## Tests
 
@@ -56,7 +81,7 @@ Changed under it: the status line and the page's Wake now read the three states 
 
 `todo` `playtest`
 
-Changed under it: a wake now probes the check address (0.7.0). Last passed 2026-12-04 at `707c326`.
+Changed under it: a wake now probes the check address (0.7.0), and the hook lists proxied OpenAI routes itself (0.8.0~ynh2). Run it on `llamacpp/<chat model>` now that Ollama's models are hidden, with froaky's keep-alive lowered too. Last passed 2026-12-04 at `707c326`.
 
 **Do:** the recipe in `whoopy-kb`.
 
@@ -70,6 +95,7 @@ Changed under it: the failed wake's reason now names the AI machine (0.7.0). Las
 
 ## Closed
 
+- `B-P-8` closed 2026-12-14 · the hook lists an `openai/` route whose address has a path beyond `/v1` at `<api_base>/models` with its key, cached 60 s (0.8.0~ynh2, upgraded 2026-12-14, tier 3 passed): `llamacpp/*` lists its 7 models where LiteLLM listed Speaches', `froaky-speaches/*` unchanged
 - `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)
 - `F-P-13` done 2026-12-13 · `docs-transcribe` points at `openai/deepdml/faster-whisper-large-v3-turbo-ct2` (PATCH `/model/<id>/update`, same id and address); a French sentence spoken by Speaches through Whoopy came back word for word in 4.6 s, Speaches holding turbo
 - `T-P-6` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2 in a browser on the daemon's loopback port with LiteLLM's sign-in: the package's two routes with no Remove, a taken prefix refused, the loopback warning, a server added on the proxy's `/v1` with its key never shown, listed and a chat 200, removed and gone; the first run on 0.7.0~ynh1 found one row per model with a Remove that dropped the whole server
