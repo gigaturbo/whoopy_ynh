@@ -19,32 +19,7 @@ None open.
 
 ## Features
 
-### F-P-14 · route the AI server's llama.cpp models
-
-`doing` `high` `filed 2026-12-14`
-
-froaky-ai-server now serves the chat and embedding models through llama.cpp,
-under the same names as the Ollama variants they were copied from, which are
-hidden in Ollama. LiteLLM has no route to them, so clients still go through
-`ollama/<name>`, slower and without llama.cpp's conversation kept across an
-unload.
-
-**Do:** add a `llamacpp/*` provider on `openai/*` at froaky's
-`/api/llamacpp/v1` (port 8970) with froaky's model token, and an embedding
-route for `embeddinggemma-300m-q8-2k` if the wildcard cannot embed; check the
-wake from asleep and that a model loading takes under nginx's 600 s; then
-move Hermes and RikkaHub to `llamacpp/<name>`, and say in `doc/api.md`
-which route serves what.
-
-**Done 2026-12-14:** the route (0.8.0~ynh2, after B-P-8), its 7 models
-listed, chat 200, embeddings 768 dimensions through the wildcard (no extra
-route), a cold load of `gemma4-12b-qat-128k` in 19 s; the docs. The wake from
-asleep is T-W-1, deferred: SSH sessions on the desktop kept it awake.
-
-**Left:** switch Hermes and RikkaHub (key "Blac AI", on
-`ollama/gemma4-12b-qat-64k:latest`) to `llamacpp/gemma4-12b-qat-64k`, with
-`reasoning_effort: "none"` where thinking should be off: llama.cpp ignores
-`think: false`.
+None open.
 
 ## Tests
 
@@ -95,6 +70,7 @@ Changed under it: the failed wake's reason now names the AI machine (0.7.0). Las
 
 ## Closed
 
+- `F-P-14` done 2026-12-14 · `llamacpp/*`, a database model on `openai/*` at froaky's `/api/llamacpp/v1` with its model token (after B-P-8, 0.8.0~ynh2): its 7 models listed, chat 200, embeddings 768 dimensions through the wildcard with no extra route, a cold load of `gemma4-12b-qat-128k` in 19 s; RikkaHub moved (4 chats 200 on `llamacpp/gemma4-12b-qat-64k`; llama.cpp ignores `think: false`, `reasoning_effort: "none"` turns thinking off); Hermes left on `ollama/`, likely dropped; `doc/api.md` says which route serves what. The wake from asleep is T-W-1
 - `B-P-8` closed 2026-12-14 · the hook lists an `openai/` route whose address has a path beyond `/v1` at `<api_base>/models` with its key, cached 60 s (0.8.0~ynh2, upgraded 2026-12-14, tier 3 passed): `llamacpp/*` lists its 7 models where LiteLLM listed Speaches', `froaky-speaches/*` unchanged
 - `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)
 - `F-P-13` done 2026-12-13 · `docs-transcribe` points at `openai/deepdml/faster-whisper-large-v3-turbo-ct2` (PATCH `/model/<id>/update`, same id and address); a French sentence spoken by Speaches through Whoopy came back word for word in 4.6 s, Speaches holding turbo
