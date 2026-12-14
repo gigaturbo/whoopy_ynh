@@ -48,7 +48,7 @@ four tabs and two links out:
 |---|---|
 | `ollama/<name>` | every chat model the Ollama server has, when an Ollama address is set |
 | `ollama-embed/<name>` | its embedding models, the ones Ollama marks as such |
-| `<prefix>/<id>` | the models of another server, once added (below) |
+| `<prefix>/<id>` | the models of another server, once added (below): chat, embeddings or speech, whatever that server offers |
 
 ```bash
 curl https://<domain>/v1/models -H "Authorization: Bearer <key>"
@@ -107,4 +107,8 @@ Its models are then called as `<prefix>/<id>`.
 - **On this machine** (`127.0.0.1`), add its port to the panel's
   [loopback ports](config.md#access) first.
 - **Behind a proxy**, `api_base` is the proxy's address and prefix, and
-  `api_key` its key.
+  `api_key` its key. Its models are listed from that prefix's own `/models`.
+- **A llama.cpp server with several models** (its router mode) serves chat
+  and embeddings under one prefix: `<prefix>/<chat model>` on
+  `/v1/chat/completions` and `<prefix>/<embedding model>` on `/v1/embeddings`.
+  It loads a model on its first call, so that call takes longer.
