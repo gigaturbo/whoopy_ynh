@@ -38,38 +38,17 @@ instance and this server runs the live one.
 
 `todo` `playtest`
 
-Changed under it: the status page's three states, the check field and the Providers tab (0.7.0). Last passed 2026-12-05 at `4e4d877`.
+Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e4d877`.
 
-2026-12-13 on 0.7.0~ynh2, all but the Wake press passed (18 of 18): the real state, the check address shown, the links, the check suggestions, a refused and a good Save, a typed check address then cleared. The machine was kept awake by open SSH sessions, so the Wake press is owed with T-P-4.
-
-**Do:** the recipe in `whoopy-kb`.
-
-### T-P-4 · the page's wake
-
-`todo` `playtest`
-
-Changed under it: the status line and the page's Wake now read the three states (0.7.0). Last passed 2026-12-04 at `707c326`.
-
-**Do:** the recipe in `whoopy-kb`.
-
-### T-W-1 · a request wakes the AI machine
-
-`todo` `playtest`
-
-Changed under it: a wake now probes the check address (0.7.0), and the hook lists proxied OpenAI routes itself (0.8.0~ynh2). Run it on `llamacpp/<chat model>` now that Ollama's models are hidden, with froaky's keep-alive lowered too. Last passed 2026-12-04 at `707c326`.
-
-**Do:** the recipe in `whoopy-kb`.
-
-### T-W-2 · a failed wake
-
-`todo` `playtest`
-
-Changed under it: the failed wake's reason now names the AI machine (0.7.0). Last passed 2026-12-04 at `707c326`.
+2026-12-14 on 0.8.0~ynh2 at `7a197b8`, from the phone's Firefox signed in as an admin through the domain, all but the check suggestions passed: the real state and its check address, the Wake press from asleep ("Awake after 9 s."), the LiteLLM Admin and API tabs, a refused Save showing the daemon's reason (a bad broadcast address), a good Save kept with no restart and put back, a typed check address (`/api/ollama/v1/models`) keeping the state right across a reload, then cleared. The suggestions need a `/ui/` sign-in, which Claude cannot type.
 
 **Do:** the recipe in `whoopy-kb`.
 
 ## Closed
 
+- `T-P-4` done `playtest` 2026-12-14 at `7a197b8` · 0.8.0~ynh2, `tests/wake-playtest.sh` on `llamacpp/gemma4-12b-qat-64k` with froaky's keep-alive 1 min and idle 2 min: status asleep, the button woke it in 10 s, status awake with the last wake, asleep again after 134 s; the page's Wake from a phone through the domain, "Awake after 9 s."
+- `T-W-1` done `playtest` 2026-12-14 at `7a197b8` · same run: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s; the `keep_alive` line does not apply to llama.cpp
+- `T-W-2` done `playtest` 2026-12-14 at `7a197b8` · same run: a made-up MAC and 20 s, 503 in 21 s naming the AI machine, then 503 in 0 s ("a wake failed less than 15 s ago"); the settings restored
 - `F-P-14` done 2026-12-14 · `llamacpp/*`, a database model on `openai/*` at froaky's `/api/llamacpp/v1` with its model token (after B-P-8, 0.8.0~ynh2): its 7 models listed, chat 200, embeddings 768 dimensions through the wildcard with no extra route, a cold load of `gemma4-12b-qat-128k` in 19 s; RikkaHub moved (4 chats 200 on `llamacpp/gemma4-12b-qat-64k`; llama.cpp ignores `think: false`, `reasoning_effort: "none"` turns thinking off); Hermes left on `ollama/`, likely dropped; `doc/api.md` says which route serves what. The wake from asleep is T-W-1
 - `B-P-8` closed 2026-12-14 · the hook lists an `openai/` route whose address has a path beyond `/v1` at `<api_base>/models` with its key, cached 60 s (0.8.0~ynh2, upgraded 2026-12-14, tier 3 passed): `llamacpp/*` lists its 7 models where LiteLLM listed Speaches', `froaky-speaches/*` unchanged
 - `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)
@@ -79,7 +58,7 @@ Changed under it: the failed wake's reason now names the AI machine (0.7.0). Las
 - `F-W-4` done 2026-12-13 · a check address in the wake settings (empty: Ollama's `/api/version`), suggested from `/model/info` on the Config tab; asleep, starting and awake on the page, the CLI and the MCP tools; without a MAC, reachable or not and no Wake (0.7.0~ynh1)
 - `F-P-12` done 2026-12-13 · a Providers tab lists, adds and removes `<prefix>/*` servers on `openai/*` with the `/ui/` sign-in; not LAN-only, since `/ui/` already manages models from anywhere (0.7.0~ynh1)
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional
-- `T-M-10` done `playtest` 2026-12-05 at `4e4d877` · 0.6.1~ynh1 from the off-site backup server, `web` and `docs` open: 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; the 13 other `/mcp` forms 403; `/v1/models` 200
+- `T-M-10` done `playtest` 2026-12-14 at `7a197b8` · 0.8.0~ynh2 from the off-site backup server, `web` and `docs` open: 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; 15 other `/mcp` forms 403; `/v1/models` 200
 - `F-P-5` done 2026-12-04 · LiteLLM 1.108.24, its LTS line, with fixed dnspython, oauthlib and opentelemetry-api (0.6.0~ynh3, upgraded 2026-12-04): seven migrations, `access`, `mcp-gate`, `portal` and T-M-11 passed, parallel tool calls and embeddings through every route; not 1.111+, which starts Prisma's engine on a random port past `whoopy_prisma.py`; the wake playtest from asleep passed T-P-4, T-W-1 (chat 200 in 26 s, one resume) and T-W-2
 - `T-P-3` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
 - `T-P-1` done 2026-12-04 · automated as the check `access`, run after each install or upgrade: the API's key, the management routes sent to the portal, every MCP server's 401; the migrations at first start are not probed
