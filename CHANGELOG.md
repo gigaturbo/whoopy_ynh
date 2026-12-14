@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0~ynh2 (2026-12-14)
+
+- [x] **FIX** a model server added behind a proxy's prefix lists its own models: it showed the models at the proxy's root instead
+
 ## 0.8.0~ynh1 (2026-12-13)
 
 - [x] **FEAT** the Ollama address is optional: left empty, there are no `ollama/` models, other servers are added on the Providers tab, and the AI machine is the check address alone; the page says when none is set (F-W-5)
