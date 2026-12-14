@@ -48,6 +48,8 @@ And it sorts the listing of the two wildcards: an Ollama model with the
 ollama/ only. Calls are not filtered. The ollama-embed/ list is built here
 from /api/tags: that route goes through Ollama's OpenAI routes, and LiteLLM's
 OpenAI listing drops the address's path, so it would ask the proxy's root.
+For the same reason it lists any other OpenAI-style server whose address has
+a path beyond /v1, such as a proxy's prefix, at `<api_base>/models` itself.
 """
 
 import logging
@@ -96,6 +98,9 @@ TAGS_TTL = 60.0
 _embedders: frozenset[str] | None = None
 _fetched_at = -TAGS_TTL
 _get_provider_models = model_checks.get_provider_models
+# The ids each OpenAI-style server behind a path lists, by api_base, with the
+# time they were fetched. Same TTL and reason as the embedders.
+_listed: dict[str, tuple[float, list[str]]] = {}
 
 
 def _fetch_embedders():
@@ -113,6 +118,21 @@ def _fetch_embedders():
     return _embedders
 
 
+def _fetch_ids(base, key):
+    fetched_at, ids = _listed.get(base, (-TAGS_TTL, []))
+    if time.monotonic() - fetched_at < TAGS_TTL:
+        return ids
+    headers = {"Authorization": f"Bearer {key}"} if key else {}
+    try:
+        resp = httpx.get(f"{base}/models", headers=headers, timeout=3)
+        resp.raise_for_status()
+        ids = [m["id"] for m in resp.json()["data"]]
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        ids = []
+    _listed[base] = (time.monotonic(), ids)
+    return ids
+
+
 def _provider_models(provider, litellm_params=None):
     """LiteLLM's wildcard expansion, each Ollama model under one route only.
 
@@ -120,8 +140,15 @@ def _provider_models(provider, litellm_params=None):
     get_known_models_from_wildcard looks up at each call. LiteLLM's own list
     holds names, without the capabilities: those come from /api/tags here.
     The ollama/<name> names it returns for ollama-embed/* are renamed by
-    LiteLLM, which swaps a known provider prefix for the route's."""
+    LiteLLM, which swaps a known provider prefix for the route's.
+
+    An OpenAI-style server whose address has a path beyond /v1 is listed at
+    that path: LiteLLM 1.108.24 asks `<host>/v1/models` whatever the path
+    (OpenAIGPTConfig._fetch_model_ids), which on a proxy lists another
+    server's models. Its ids are returned bare, as LiteLLM's own are."""
     base = (getattr(litellm_params, "api_base", None) or "").rstrip("/")
+    if provider == "openai" and base != EMBED_BASE and urlsplit(base).path not in ("", "/v1"):
+        return _fetch_ids(base, getattr(litellm_params, "api_key", None))
     if not OLLAMA_URL:
         return _get_provider_models(provider, litellm_params)
     if provider == "openai" and base == EMBED_BASE:
