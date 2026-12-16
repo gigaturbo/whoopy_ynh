@@ -72,6 +72,14 @@ instance and this server runs the live one.
 
 **Do:** the recipe in `whoopy-kb`.
 
+### T-P-3 · backup, removal and restore
+
+`todo` `playtest`
+
+Changed under it: the llama.cpp address and the optional Ollama address in `scripts/_common.sh` and the install questions (`b249d2c`, `01509e8`). Last passed 2026-12-04 at `0f0e4b3`: 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
+
+**Do:** the recipe in `whoopy-kb`.
+
 ### T-P-5 · the status page through the domain
 
 `todo` `playtest`
@@ -97,7 +105,6 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional
 - `T-M-10` done `playtest` 2026-12-14 at `7a197b8` · 0.8.0~ynh2 from the off-site backup server, `web` and `docs` open: 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked and 4 tools with it, 403 again once unticked; 15 other `/mcp` forms 403; `/v1/models` 200
 - `F-P-5` done 2026-12-04 · LiteLLM 1.108.24, its LTS line, with fixed dnspython, oauthlib and opentelemetry-api (0.6.0~ynh3, upgraded 2026-12-04): seven migrations, `access`, `mcp-gate`, `portal` and T-M-11 passed, parallel tool calls and embeddings through every route; not 1.111+, which starts Prisma's engine on a random port past `whoopy_prisma.py`; the wake playtest from asleep passed T-P-4, T-W-1 (chat 200 in 26 s, one resume) and T-W-2
-- `T-P-3` done `playtest` 2026-12-04 at `0f0e4b3` · 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
 - `T-P-1` done 2026-12-04 · automated as the check `access`, run after each install or upgrade: the API's key, the management routes sent to the portal, every MCP server's 401; the migrations at first start are not probed
 - `T-M-8` done 2026-12-04 · automated as the check `access`: `/mcp/whoopy` lists its four tools with a key and `whoopy-status` answers; `whoopy-wake` is not called, as it would wake the AI server
 - `T-M-7` done 2026-12-04 · automated as the check `access`: every MCP server LiteLLM lists 401s without a key, never sent to the portal; the tool calls of `/mcp/web` belong to cheruby-search-mcp
