@@ -21,9 +21,20 @@ tier = 1
 run = "set -e; for f in conf/whoopy_*.py; do python3 -I -c 'import ast,sys; ast.parse(open(sys.argv[1]).read())' \"$f\"; done; echo every hook parses"
 covers = ["conf/whoopy_*.py"]
 
+[check.units]
+tier = 1
+run = "python3 -I tests/check_units.py"
+covers = ["conf/*.service"]
+
+[check.trace]
+tier = 1
+# Every secret setting, and the variables and _env copies that hold one.
+run = '''python3 -I ~/.claude/skills/testing/tools/trace.py '--key=(master_key|salt_key|mcp_token|ui_password|ollama_key)\b|\$\{?(master_key|salt_key|mcp_token|ui_password|ollama_key)(_env)?\b|\b(master_key|salt_key|mcp_token|ui_password|ollama_key)(_env)?=' '''
+covers = ["scripts/*"]
+
 [check.panel]
 tier = 1
-run = "python3 -I tests/check_panel.py"
+run = "python3 -I ~/.claude/skills/testing/tools/panel.py"
 covers = ["config_panel.toml"]
 
 [check.config]
