@@ -15,20 +15,37 @@ runtime.
 
 ## Bugs
 
-### B-P-9 · the wake playtest needs an Ollama address
-
-`todo` `filed 2026-12-16`
-
-`tests/wake-playtest.sh` tells awake from asleep with Ollama's `/api/version`
-and unloads Ollama's models. Since 2026-12-16 this server has no Ollama
-address: the script must use the check address and llama.cpp instead, so
-T-P-4, T-W-1 and T-W-2 can run again.
+None open.
 
 ## Features
 
 None open.
 
 ## Tests
+
+### T-P-4 · the page's wake
+
+`todo` `playtest`
+
+Changed under it: the playtest follows the check address (B-P-9). Last passed 2026-12-14 at `7a197b8`: status asleep, the button woke it in 10 s, status awake with the last wake, asleep again after 134 s; the page's Wake from a phone through the domain, "Awake after 9 s."
+
+**Do:** `tests/wake-playtest.sh`, the recipe in `whoopy-kb`.
+
+### T-W-1 · a request wakes the AI machine
+
+`todo` `playtest`
+
+Changed under it: as T-P-4. Last passed 2026-12-14 at `7a197b8`: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s.
+
+**Do:** as T-P-4.
+
+### T-W-2 · a failed wake
+
+`todo` `playtest`
+
+Changed under it: as T-P-4. Last passed 2026-12-14 at `7a197b8`: 503 in 21 s naming the AI machine, then 503 in 0 s; the settings restored.
+
+**Do:** as T-P-4.
 
 ### T-P-7 · a fresh install without an Ollama address
 
@@ -53,10 +70,8 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `B-P-9` closed 2026-12-16 · `tests/wake-playtest.sh` tells awake from asleep at the daemon's check address, any answer below 500, with the key only on the Ollama or llama.cpp address's host; it unloads and reads `/api/ps` only when an Ollama address is set, and leaves llama.cpp's models to froaky's keep-alive, its `/models/unload` being out of the model token's reach
 - `F-M-18` done 2026-12-16 · the MCP tools `status` and `models` read llama.cpp's `/v1/models` at the panel's llama.cpp address (0.9.0~ynh1, upgraded 2026-12-16, tier 3 passed): "Awake. llama.cpp has in memory: gemma4-e4b-qat-64k." and its 7 listed models; the check address set to froaky's `/api/llamacpp/v1/models`, then the Ollama address emptied: no `ollama/` routes left, the aliases and `llamacpp/*` answering. Hidden models stay out of both lists, as froaky leaves them out of its own
-- `T-P-4` done `playtest` 2026-12-14 at `7a197b8` · 0.8.0~ynh2, `tests/wake-playtest.sh` on `llamacpp/gemma4-12b-qat-64k` with froaky's keep-alive 1 min and idle 2 min: status asleep, the button woke it in 10 s, status awake with the last wake, asleep again after 134 s; the page's Wake from a phone through the domain, "Awake after 9 s."
-- `T-W-1` done `playtest` 2026-12-14 at `7a197b8` · same run: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s; the `keep_alive` line does not apply to llama.cpp
-- `T-W-2` done `playtest` 2026-12-14 at `7a197b8` · same run: a made-up MAC and 20 s, 503 in 21 s naming the AI machine, then 503 in 0 s ("a wake failed less than 15 s ago"); the settings restored
 - `F-P-14` done 2026-12-14 · `llamacpp/*`, a database model on `openai/*` at froaky's `/api/llamacpp/v1` with its model token (after B-P-8, 0.8.0~ynh2): its 7 models listed, chat 200, embeddings 768 dimensions through the wildcard with no extra route, a cold load of `gemma4-12b-qat-128k` in 19 s; RikkaHub moved (4 chats 200 on `llamacpp/gemma4-12b-qat-64k`; llama.cpp ignores `think: false`, `reasoning_effort: "none"` turns thinking off); Hermes left on `ollama/`, likely dropped; `doc/api.md` says which route serves what. The wake from asleep is T-W-1
 - `B-P-8` closed 2026-12-14 · the hook lists an `openai/` route whose address has a path beyond `/v1` at `<api_base>/models` with its key, cached 60 s (0.8.0~ynh2, upgraded 2026-12-14, tier 3 passed): `llamacpp/*` lists its 7 models where LiteLLM listed Speaches', `froaky-speaches/*` unchanged
 - `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)

@@ -3,14 +3,16 @@
 #
 #   tests/wake-playtest.sh <ssh alias of the Ollama server> <chat model>
 #
-# The model as /v1/models names it, `ollama/<name>`. Not read from there:
-# while Ollama sleeps that list holds a placeholder.
+# The model as /v1/models names it, on the AI machine: `llamacpp/<name>`,
+# `ollama/<name>`. Not read from there: asleep, that list is short of it.
 #
-# Run on the server as an account with passwordless sudo. The Ollama server
-# must suspend itself once Ollama is idle; shorten that idle time first, or
-# each wait lasts as long. The script unloads Ollama's models itself. Its
-# resumes are read from its kernel log over ssh, so the ssh account must be
-# allowed to read the journal.
+# Run on the server as an account with passwordless sudo. Awake and asleep
+# follow the daemon's check address. The AI machine must suspend itself once
+# idle; shorten that idle time first, or each wait lasts as long. The script
+# unloads Ollama's models itself, when an Ollama address is set; a model
+# server it cannot reach to unload (llama.cpp behind a proxy) must drop its
+# models soon, so shorten its keep-alive too. Its resumes are read from its
+# kernel log over ssh, so the ssh account must be allowed to read the journal.
 # T-W-2 swaps the MAC for a made-up one and puts it back on any exit. The
 # page's calls are made on the daemon's loopback port, as nginx would.
 set -u
@@ -21,23 +23,38 @@ app=whoopy
 domain=$(sudo -n yunohost app setting $app domain)
 install_dir=$(sudo -n yunohost app setting $app install_dir)
 ollama=$(sudo -n yunohost app setting $app ollama_url)
-# The key of a proxy in front of Ollama; empty for Ollama alone.
+llamacpp=$(sudo -n yunohost app setting $app llamacpp_url)
+# The key of a proxy in front of Ollama or llama.cpp; empty for none.
 ollama_key=$(sudo -n yunohost app setting $app ollama_key)
 key=$(sudo -n sed -n 's/^LITELLM_MASTER_KEY=//p' "$install_dir/whoopy.env")
 web=http://127.0.0.1:$(sudo -n yunohost app setting $app port_web)
 fails=0
+check_url=$(curl -s -m 5 "$web/whoopy/status" | jq -r '.check // empty')
+[ -n "$check_url" ] || { echo "no check address: save one on the status page"; exit 1; }
+origin() { grep -oE '^[a-z]+://[^/]+' <<< "$1"; }
+# The key goes to the check address only on the Ollama or llama.cpp address's
+# scheme, host and port, as the daemon sends it.
+check_key=
+for u in "$ollama" "$llamacpp"; do
+    [ -n "$u" ] && [ "$(origin "$check_url")" = "$(origin "$u")" ] && check_key=$ollama_key
+done
 
 check() { # check <test> <condition result 0/1> <what>
     if [ "$2" = 0 ]; then echo "PASS $1: $3"; else echo "FAIL $1: $3"; fails=$((fails + 1)); fi
 }
-ai() { # ai <curl args>: a call to the Ollama server, the key read from a pipe, never argv
-    if [ -n "$ollama_key" ]; then
-        curl -s -H @<(printf 'Authorization: Bearer %s\n' "$ollama_key") "$@"
+ai() { # ai <key> <curl args>: a call to the AI machine, the key read from a pipe, never argv
+    local k=$1; shift
+    if [ -n "$k" ]; then
+        curl -s -H @<(printf 'Authorization: Bearer %s\n' "$k") "$@"
     else
         curl -s "$@"
     fi
 }
-awake() { ai -f -m 3 -o /dev/null "$ollama/api/version"; }
+awake() { # any answer below 500, as the daemon reads a saved check address
+    local code
+    code=$(ai "$check_key" -m 3 -o /dev/null -w '%{http_code}' "$check_url")
+    [ "$code" -gt 0 ] && [ "$code" -lt 500 ]
+}
 status_line() {
     sudo -n "$install_dir/bin/whoopy" --socket "/run/$app/wake.sock" status | head -2 | paste -sd ' '
 }
@@ -54,9 +71,10 @@ wait_asleep() { # wait_asleep <max s>; prints the seconds waited
     echo "asleep after $((SECONDS - t0)) s"
 }
 unload() {
+    [ -n "$ollama" ] || return 0
     # api/chat, not api/generate: a proxy in front of Ollama may open only the former.
-    ai -m 5 "$ollama/api/ps" | jq -r '.models[].name' | while read -r m; do
-        ai -m 30 -o /dev/null "$ollama/api/chat" -d "{\"model\":\"$m\",\"messages\":[],\"keep_alive\":0}"
+    ai "$ollama_key" -m 5 "$ollama/api/ps" | jq -r '.models[].name' | while read -r m; do
+        ai "$ollama_key" -m 30 -o /dev/null "$ollama/api/chat" -d "{\"model\":\"$m\",\"messages\":[],\"keep_alive\":0}"
     done
 }
 chat() { # chat <model>; prints "<http code> <seconds> <body>"
@@ -71,7 +89,7 @@ resumes_since() { # resumes_since <epoch s>: the Ollama server's resumes since t
     ssh -o BatchMode=yes "$desk" journalctl -k -q -o cat --since "@$1" -g "'PM: suspend exit'" | wc -l
 }
 
-echo "model $model, Ollama at $ollama"
+echo "model $model, check address $check_url"
 
 echo "-- asleep first"
 unload
@@ -93,10 +111,11 @@ read -r code secs body < <(chat "$model")
 [ "$code" = 200 ]; check T-W-1 $? "chat $code in $secs s"
 n=$(resumes_since "$mark"); [ "$n" = 1 ]; check T-W-1 $? "$n resume(s) on the Ollama server"
 ka=$(curl -s -m 5 "$web/whoopy/settings" | jq -r .keep_alive)
-if [ -n "$ka" ]; then
+# The page's keep_alive reaches the ollama/ routes only.
+if [ -n "$ka" ] && [ -n "$ollama" ]; then
     case ${ka: -1} in s) unit=1 ;; m) unit=60 ;; h) unit=3600 ;; esac
     want=$((${ka%?} * unit))
-    left=$(( $(date -d "$(ai -m 5 "$ollama/api/ps" | jq -r '.models[0].expires_at')" +%s) - $(date +%s) ))
+    left=$(( $(date -d "$(ai "$ollama_key" -m 5 "$ollama/api/ps" | jq -r '.models[0].expires_at')" +%s) - $(date +%s) ))
     [ $((want - left)) -ge 0 ] && [ $((want - left)) -lt 120 ]
     check T-W-1 $? "keep_alive $ka: the model unloads in $left s"
 fi
