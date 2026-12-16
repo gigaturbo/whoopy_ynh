@@ -1,5 +1,5 @@
-//! The AI machine as Whoopy sees it: Ollama's HTTP API, the check that the
-//! machine is ready, and its Wake-on-LAN packet.
+//! The AI machine as Whoopy sees it: the check that it is ready, its model
+//! list (llama.cpp's `/v1/models`), and its Wake-on-LAN packet.
 
 use std::{
     io,
@@ -20,7 +20,11 @@ pub struct Ollama {
     /// Ollama's own address, or a proxy's prefix in front of it: Ollama's
     /// paths are appended. No trailing slash; empty when there is no Ollama.
     url: String,
-    /// Sent as a Bearer token, for a proxy that asks for one.
+    /// llama.cpp's address, or a proxy's prefix in front of it: `/v1/models`
+    /// is appended. No trailing slash; empty when there is none.
+    llamacpp: String,
+    /// Sent as a Bearer token to those two addresses, for a proxy that asks
+    /// for one.
     key: Option<String>,
     http: reqwest::Client,
 }
@@ -40,24 +44,34 @@ pub enum Reach {
     Unset,
 }
 
+/// llama.cpp's model list. In router mode each model says whether it is
+/// loaded; a single server says nothing, so none counts as loaded.
 #[derive(Deserialize)]
 struct ModelList {
-    models: Vec<Model>,
+    data: Vec<Model>,
 }
 
 #[derive(Deserialize)]
 struct Model {
-    name: String,
+    id: String,
+    #[serde(default)]
+    status: Option<Status>,
+}
+
+#[derive(Deserialize)]
+struct Status {
+    value: String,
 }
 
 impl Ollama {
-    pub fn new(url: &str, key: Option<String>) -> Self {
+    pub fn new(url: &str, llamacpp: &str, key: Option<String>) -> Self {
         let http = reqwest::Client::builder()
             .redirect(reqwest::redirect::Policy::none())
             .build()
             .expect("an HTTP client with no TLS always builds");
         Self {
             url: url.trim_end_matches('/').into(),
+            llamacpp: llamacpp.trim_end_matches('/').into(),
             key,
             http,
         }
@@ -107,32 +121,48 @@ impl Ollama {
         }
     }
 
-    /// Installed models (`/api/tags`), or None when Ollama does not answer.
+    /// llama.cpp's models, or None when it is not set or does not answer.
     pub async fn installed(&self) -> Option<Vec<String>> {
-        self.list("/api/tags").await
+        self.list(|_| true).await
     }
 
-    /// Models in memory (`/api/ps`), or None when Ollama does not answer.
+    /// The models llama.cpp has in memory, or None as for `installed`.
     pub async fn loaded(&self) -> Option<Vec<String>> {
-        self.list("/api/ps").await
+        self.list(|m| m.status.as_ref().is_some_and(|s| s.value == "loaded"))
+            .await
     }
 
-    /// False when no Ollama address is set.
-    pub fn has_ollama(&self) -> bool {
-        !self.url.is_empty()
+    /// False when no llama.cpp address is set.
+    pub fn has_models(&self) -> bool {
+        !self.llamacpp.is_empty()
     }
 
-    async fn list(&self, path: &str) -> Option<Vec<String>> {
-        if !self.has_ollama() {
+    async fn list(&self, keep: impl Fn(&Model) -> bool) -> Option<Vec<String>> {
+        if !self.has_models() {
             return None;
         }
-        let resp = self.get(path, LIST_TIMEOUT).send().await;
-        let list: ModelList = resp.ok()?.error_for_status().ok()?.json().await.ok()?;
+        let mut req = self
+            .http
+            .get(format!("{}/v1/models", self.llamacpp))
+            .timeout(LIST_TIMEOUT);
+        if let Some(key) = &self.key {
+            req = req.bearer_auth(key);
+        }
+        let list: ModelList = req
+            .send()
+            .await
+            .ok()?
+            .error_for_status()
+            .ok()?
+            .json()
+            .await
+            .ok()?;
         Some(
-            list.models
+            list.data
                 .into_iter()
+                .filter(|m| keep(m))
                 .take(MAX_MODELS)
-                .map(|m| m.name)
+                .map(|m| m.id)
                 .collect(),
         )
     }
@@ -142,7 +172,7 @@ impl Machine for Ollama {
     // /api/version and /v1/models load no model, so they do not keep the
     // machine awake. A saved address is up on any answer below 500: a
     // proxy's 401 means it runs, a server still loading answers 503. The
-    // Ollama key goes only to the Ollama address's host and port.
+    // key goes only to the Ollama or llama.cpp address's host and port.
     async fn up(&self, check: &str) -> bool {
         if !self.can_check(check) {
             return false;
@@ -153,7 +183,7 @@ impl Machine for Ollama {
         }
         let mut req = self.http.get(check).timeout(PROBE_TIMEOUT);
         if let Some(key) = &self.key
-            && same_origin(check, &self.url)
+            && (same_origin(check, &self.url) || same_origin(check, &self.llamacpp))
         {
             req = req.bearer_auth(key);
         }
@@ -202,7 +232,7 @@ mod tests {
             let (mut conn, _) = listener.accept().await.unwrap();
             let mut buf = vec![0; 4096];
             let n = conn.read(&mut buf).await.unwrap();
-            let body = r#"{"models":[{"name":"m:1"}]}"#;
+            let body = r#"{"data":[{"id":"m1","status":{"value":"loaded"}},{"id":"m2","status":{"value":"unloaded"}},{"id":"m3"}]}"#;
             let reply = format!(
                 "HTTP/1.1 {status}\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
                 body.len()
@@ -216,17 +246,37 @@ mod tests {
     #[tokio::test]
     async fn keeps_the_prefix_and_sends_the_key() {
         let (url, task) = stub().await;
-        let ollama = Ollama::new(&format!("{url}/api/ollama/"), Some("k1".into()));
-        assert_eq!(ollama.installed().await, Some(vec!["m:1".to_string()]));
+        let machine = Ollama::new("", &format!("{url}/api/llamacpp/"), Some("k1".into()));
+        assert_eq!(
+            machine.installed().await,
+            Some(vec!["m1".into(), "m2".into(), "m3".into()])
+        );
         let head = task.await.unwrap();
-        assert!(head.starts_with("get /api/ollama/api/tags "), "{head}");
+        assert!(head.starts_with("get /api/llamacpp/v1/models "), "{head}");
+        assert!(head.contains("authorization: bearer k1\r\n"), "{head}");
+    }
+
+    #[tokio::test]
+    async fn loaded_is_what_the_router_says_is_loaded() {
+        let (url, task) = stub().await;
+        let machine = Ollama::new("", &url, None);
+        assert_eq!(machine.loaded().await, Some(vec!["m1".to_string()]));
+        task.await.unwrap();
+    }
+
+    #[tokio::test]
+    async fn the_key_goes_to_the_llamacpp_host_too() {
+        let (url, task) = stub_status("200 OK").await;
+        let machine = Ollama::new("", &format!("{url}/api/llamacpp"), Some("k1".into()));
+        assert!(machine.up(&format!("{url}/api/llamacpp/v1/models")).await);
+        let head = task.await.unwrap();
         assert!(head.contains("authorization: bearer k1\r\n"), "{head}");
     }
 
     #[tokio::test]
     async fn no_key_no_header() {
         let (url, task) = stub().await;
-        assert!(Ollama::new(&url, None).up("").await);
+        assert!(Ollama::new(&url, "", None).up("").await);
         let head = task.await.unwrap();
         assert!(head.starts_with("get /api/version "), "{head}");
         assert!(!head.contains("authorization"), "{head}");
@@ -235,7 +285,7 @@ mod tests {
     #[tokio::test]
     async fn a_saved_address_is_up_below_500() {
         let (url, task) = stub_status("401 Unauthorized").await;
-        let ollama = Ollama::new("http://192.0.2.1:11434", Some("k1".into()));
+        let ollama = Ollama::new("http://192.0.2.1:11434", "", Some("k1".into()));
         assert!(ollama.up(&format!("{url}/v1/models")).await);
         let head = task.await.unwrap();
         assert!(head.starts_with("get /v1/models "), "{head}");
@@ -251,7 +301,7 @@ mod tests {
     #[tokio::test]
     async fn the_key_goes_to_the_ollama_host_only() {
         let (url, task) = stub_status("200 OK").await;
-        let ollama = Ollama::new(&format!("{url}/api/ollama"), Some("k1".into()));
+        let ollama = Ollama::new(&format!("{url}/api/ollama"), "", Some("k1".into()));
         assert!(ollama.up(&format!("{url}/api/speaches/v1/models")).await);
         let head = task.await.unwrap();
         assert!(head.contains("authorization: bearer k1\r\n"), "{head}");
@@ -259,7 +309,7 @@ mod tests {
 
     #[tokio::test]
     async fn unset_without_ollama_or_address() {
-        let none = Ollama::new("", None);
+        let none = Ollama::new("", "", None);
         assert_eq!(none.check_address(""), None);
         assert_eq!(none.reach("").await, Reach::Unset);
         assert!(!none.up("").await);
@@ -273,7 +323,7 @@ mod tests {
     async fn starting_when_the_network_answers() {
         // A server answering 503: the machine is on, its server not ready.
         let (url, task) = stub_status("503 Service Unavailable").await;
-        let ollama = Ollama::new("http://192.0.2.1:11434", None);
+        let ollama = Ollama::new("http://192.0.2.1:11434", "", None);
         let check = format!("{url}/v1/models");
         // reach probes, then connects: the stub answers the probe only, and
         // the closed listener refuses the connect, which is starting too.

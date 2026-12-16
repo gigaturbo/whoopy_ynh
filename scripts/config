@@ -64,6 +64,7 @@ ynh_app_config_apply() {
 
     # The templates read these, and they may have just changed.
     ollama_url=$(ynh_app_setting_get --key=ollama_url)
+    llamacpp_url=$(ynh_app_setting_get --key=llamacpp_url)
     outbound=$(ynh_app_setting_get --key=outbound)
     lan_ranges=$(ynh_app_setting_get --key=lan_ranges)
     loopback_ports=$(ynh_app_setting_get --key=loopback_ports)

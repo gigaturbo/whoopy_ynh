@@ -16,6 +16,8 @@ whoopy_default_settings() {
     # Loopback ports LiteLLM may reach beyond its own needs: the MCP servers
     # and models added on this machine.
     ynh_app_setting_set_default --key=loopback_ports --value=""
+    # llama.cpp, or a proxy's prefix in front of it: the MCP tools' model list.
+    ynh_app_setting_set_default --key=llamacpp_url --value=""
     # The tokens and secrets below are untraced: the trace prints each value,
     # in the -z checks and in set_default's own check, and YunoHost redacts
     # the operation log, not yunohost-cli.log.

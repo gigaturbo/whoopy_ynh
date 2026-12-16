@@ -134,6 +134,10 @@ struct ServeArgs {
     /// that proxy is read from WHOOPY_OLLAMA_KEY only, never from the command line.
     #[arg(long, env = "WHOOPY_OLLAMA_URL", default_value = "")]
     ollama_url: String,
+    /// llama.cpp, or a proxy's prefix in front of it; empty for none. Its
+    /// `/v1/models` gives the MCP tools' model list, with the same key.
+    #[arg(long, env = "WHOOPY_LLAMACPP_URL", default_value = "")]
+    llamacpp_url: String,
     /// The wake settings' JSON file; the defaults while it does not exist.
     #[arg(long, env = "WHOOPY_SETTINGS")]
     settings: PathBuf,
@@ -184,7 +188,10 @@ async fn serve(args: ServeArgs, socket: &Path) -> Result<(), String> {
     let key = std::env::var("WHOOPY_OLLAMA_KEY")
         .ok()
         .filter(|k| !k.is_empty() && k != "none");
-    let waker = wake::Waker::new(ollama::Ollama::new(&args.ollama_url, key), settings);
+    let waker = wake::Waker::new(
+        ollama::Ollama::new(&args.ollama_url, &args.llamacpp_url, key),
+        settings,
+    );
     let web = args
         .web_port
         .zip(args.web_page)

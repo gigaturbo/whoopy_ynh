@@ -52,11 +52,15 @@ nobody) is the config panel's
 [package MCP server](config.md#access) setting; it cannot be removed from
 the status page. From the internet: its box on the status page, as any other.
 
+The model list comes from the config panel's llama.cpp server address
+(its `/v1/models`); without one, the two tools say none is set. A model
+the server leaves out of its list is left out of both.
+
 | Tool | Does |
 |---|---|
 | `whoopy-wake` | wakes the machine and waits for Ollama to answer |
-| `whoopy-status` | awake or asleep, models in memory, last wake |
-| `whoopy-models` | the models Ollama has |
+| `whoopy-status` | awake or asleep, the models llama.cpp has in memory, last wake |
+| `whoopy-models` | the models llama.cpp lists |
 | `whoopy-settings` | the wake settings and the servers open from the internet |
 
 Only `whoopy-wake` wakes the machine. None changes a setting: that is the

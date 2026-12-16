@@ -48,7 +48,7 @@ impl Tools {
     }
 
     #[tool(
-        description = "Tell whether the AI machine is awake, which models Ollama has in \
+        description = "Tell whether the AI machine is awake, which models llama.cpp has in \
         memory, and how the last wake went. Never wakes it."
     )]
     async fn status(&self) -> Result<CallToolResult, ErrorData> {
@@ -68,9 +68,9 @@ impl Tools {
         ];
         match machine.loaded().await {
             Some(models) if models.is_empty() => {
-                lines.push("Ollama has no model in memory.".into())
+                lines.push("llama.cpp has no model in memory.".into())
             }
-            Some(models) => lines.push(format!("Ollama has in memory: {}.", models.join(", "))),
+            Some(models) => lines.push(format!("llama.cpp has in memory: {}.", models.join(", "))),
             None => {}
         }
         if let Some(last) = self.waker.last() {
@@ -83,16 +83,16 @@ impl Tools {
     }
 
     #[tool(
-        description = "List the models installed on the Ollama server. Never wakes it: \
+        description = "List the models of the llama.cpp server. Never wakes it: \
         while it sleeps, the list is unavailable."
     )]
     async fn models(&self) -> Result<CallToolResult, ErrorData> {
-        if !self.waker.machine().has_ollama() {
-            return text("No Ollama server is set.".into());
+        if !self.waker.machine().has_models() {
+            return text("No llama.cpp server is set.".into());
         }
         match self.waker.machine().installed().await {
             Some(models) => text(models.join("\n")),
-            None => text("The Ollama server is asleep or unreachable; use wake first.".into()),
+            None => text("The llama.cpp server is asleep or unreachable; use wake first.".into()),
         }
     }
 

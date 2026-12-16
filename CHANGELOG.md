@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0~ynh1 (2026-12-16)
+
+- [x] **FEAT** the MCP tools list llama.cpp's models and those it has in memory, from a llama.cpp address set in the config panel, instead of Ollama's (F-M-18)
+
 ## 0.8.0~ynh2 (2026-12-14)
 
 - [x] **FIX** a model server added behind a proxy's prefix lists its own models: it showed the models at the proxy's root instead

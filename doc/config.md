@@ -59,7 +59,8 @@ sudo yunohost app config set whoopy main.access.lan_ranges -v "<ranges>"
 | Key | Default | Effect |
 |---|---|---|
 | `main.ollama.ollama_url` | set at install | Where Whoopy reaches Ollama: its own address, or a proxy in front of it and its prefix. No trailing slash. With outbound set to local networks, a private address. Empty: no `ollama/` and `ollama-embed/` models. |
-| `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to that address. Never shown; leave empty to keep it, type `none` to remove it. Ollama alone needs none. |
+| `main.ollama.llamacpp_url` | empty | llama.cpp's own address, or a proxy in front of it and its prefix (`http://192.168.1.10:8970/api/llamacpp`). No trailing slash. Its `/v1/models` gives the MCP tools' model list and the models in memory; the models are added on the Providers tab. Empty: no list. |
+| `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to the Ollama and llama.cpp addresses. Never shown; leave empty to keep it, type `none` to remove it. Ollama alone needs none. |
 
 Through a proxy, it must pass on Ollama's own `api/chat`, `api/embed`,
 `api/tags`, `api/ps`, `api/show` and `api/version`, and `v1/embeddings`,

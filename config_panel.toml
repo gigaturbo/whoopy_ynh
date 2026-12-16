@@ -4,7 +4,7 @@ version = "1.0"
 name = "Whoopy"
 
     [main.ollama]
-    name = "Ollama server"
+    name = "Model servers"
     help = "The wake settings and how long a model stays loaded are on Whoopy's status page, at /."
 
         [main.ollama.ollama_url]
@@ -15,14 +15,23 @@ name = "Whoopy"
         pattern.error = "an address with no trailing slash, e.g. http://192.168.1.10:11434 or http://192.168.1.10:8080/ollama"
         bind = "settings"
 
+        [main.ollama.llamacpp_url]
+        ask = "llama.cpp server address"
+        type = "string"
+        optional = true
+        help = "llama.cpp's own address (http://192.168.1.10:8080), or a proxy in front of it with its prefix (http://192.168.1.10:8970/api/llamacpp). No trailing slash. Its /v1/models gives the model list and the models in memory on the status page's MCP tools; the models themselves are added in the Providers tab. Empty: no list."
+        pattern.regexp = '^https?://[A-Za-z0-9.:\[\]-]+(/[A-Za-z0-9._~%/-]*[A-Za-z0-9._~%-])?$'
+        pattern.error = "an address with no trailing slash, e.g. http://192.168.1.10:8080 or http://192.168.1.10:8970/api/llamacpp"
+        bind = "settings"
+
     [main.ai_key]
     name = "Proxy key"
 
         [main.ai_key.ollama_key]
-        ask = "New key for the proxy in front of Ollama"
+        ask = "New key for the proxy in front of Ollama and llama.cpp"
         type = "password"
         optional = true
-        help = "Sent as a Bearer token on every call to the address above. Ollama alone needs none. Leave empty to keep the current one; type none to remove it."
+        help = "Sent as a Bearer token on every call to the addresses above. Ollama alone needs none. Leave empty to keep the current one; type none to remove it."
         bind = "null"
 
     [main.access]
