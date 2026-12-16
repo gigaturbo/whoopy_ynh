@@ -1,8 +1,12 @@
 #!/bin/bash
-# Runs the wake playtests T-P-4, T-W-1 and T-W-2 against the installed app.
+# The check `wake` (once T-P-4, T-W-1 and T-W-2), against the installed app.
+# Disruptive: it wakes the AI machine and waits for it to sleep again.
 #
-#   tests/wake-playtest.sh <ssh alias of the Ollama server> <chat model>
+#   tests/wake-playtest.sh [<ssh alias of the Ollama server> <chat model>]
 #
+# With no argument both come from ~/.config/whoopy/wake-playtest.env:
+#   WAKE_DESK=<ssh alias>
+#   WAKE_MODEL=<chat model>
 # The model as /v1/models names it, on the AI machine: `llamacpp/<name>`,
 # `ollama/<name>`. Not read from there: asleep, that list is short of it.
 #
@@ -17,6 +21,14 @@
 # page's calls are made on the daemon's loopback port, as nginx would.
 set -u
 
+inputs=~/.config/whoopy/wake-playtest.env
+if [ $# -eq 0 ]; then
+    [ -r "$inputs" ] || { echo "FAIL wake: no $inputs (WAKE_DESK, WAKE_MODEL)"; exit 1; }
+    # Read, never sourced.
+    set -- "$(sed -n 's/^WAKE_DESK=//p' "$inputs")" "$(sed -n 's/^WAKE_MODEL=//p' "$inputs")"
+    [ -n "$1" ] || { echo "FAIL wake: no WAKE_DESK in $inputs"; exit 1; }
+    [ -n "$2" ] || { echo "FAIL wake: no WAKE_MODEL in $inputs"; exit 1; }
+fi
 desk=${1:?usage: $0 <ssh alias of the Ollama server> <chat model>}
 model=${2:?usage: $0 <ssh alias of the Ollama server> <chat model>}
 app=whoopy
@@ -29,8 +41,9 @@ ollama_key=$(sudo -n yunohost app setting $app ollama_key)
 key=$(sudo -n sed -n 's/^LITELLM_MASTER_KEY=//p' "$install_dir/whoopy.env")
 web=http://127.0.0.1:$(sudo -n yunohost app setting $app port_web)
 fails=0
+total=0
 check_url=$(curl -s -m 5 "$web/whoopy/status" | jq -r '.check // empty')
-[ -n "$check_url" ] || { echo "no check address: save one on the status page"; exit 1; }
+[ -n "$check_url" ] || { echo "FAIL wake: no check address: save one on the status page"; exit 1; }
 origin() { grep -oE '^[a-z]+://[^/]+' <<< "$1"; }
 # The key goes to the check address only on the Ollama or llama.cpp address's
 # scheme, host and port, as the daemon sends it.
@@ -40,6 +53,7 @@ for u in "$ollama" "$llamacpp"; do
 done
 
 check() { # check <test> <condition result 0/1> <what>
+    total=$((total + 1))
     if [ "$2" = 0 ]; then echo "PASS $1: $3"; else echo "FAIL $1: $3"; fails=$((fails + 1)); fi
 }
 ai() { # ai <key> <curl args>: a call to the AI machine, the key read from a pipe, never argv
@@ -136,5 +150,7 @@ read -r code secs body < <(chat "$model")
 [ "$code" = 503 ] && [ "$secs" -lt 3 ]
 check T-W-2 $? "second: $code in $secs s: $(jq -r '.error.message // .' <<< "$body" 2>/dev/null | head -c 200)"
 
-echo "-- $fails failure(s)"
+restore
+trap - EXIT
+echo "$((total - fails)) of $total"
 [ "$fails" = 0 ]

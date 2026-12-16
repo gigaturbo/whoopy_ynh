@@ -37,30 +37,6 @@ None open.
 
 ## Tests
 
-### T-P-4 · the page's wake
-
-`todo` `playtest`
-
-Changed under it: the playtest follows the check address (B-P-9). Last passed 2026-12-14 at `7a197b8`: status asleep, the button woke it in 10 s, status awake with the last wake, asleep again after 134 s; the page's Wake from a phone through the domain, "Awake after 9 s."
-
-**Do:** `tests/wake-playtest.sh`, the recipe in `whoopy-kb`.
-
-### T-W-1 · a request wakes the AI machine
-
-`todo` `playtest`
-
-Changed under it: as T-P-4. Last passed 2026-12-14 at `7a197b8`: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s.
-
-**Do:** as T-P-4.
-
-### T-W-2 · a failed wake
-
-`todo` `playtest`
-
-Changed under it: as T-P-4. Last passed 2026-12-14 at `7a197b8`: 503 in 21 s naming the AI machine, then 503 in 0 s; the settings restored.
-
-**Do:** as T-P-4.
-
 ### T-P-7 · a fresh install without an Ollama address
 
 `todo` `playtest` `filed 2026-12-13`
@@ -92,6 +68,10 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `T-M-11` done 2026-12-17 · automated as the check `tabs-admin` (tier 3, disruptive), its signed-out half in `tabs`; last by hand 2026-12-13 at `ff122c0`: signed out asks to sign in, `whoopy` from the package, a test server added with 4 tools, removed and gone
+- `T-W-2` done 2026-12-17 · automated as the check `wake` (tier 3, disruptive); last passed 2026-12-14 at `7a197b8`: 503 in 21 s naming the AI machine, then 503 in 0 s, the settings restored
+- `T-W-1` done 2026-12-17 · automated as the check `wake`; last passed 2026-12-14 at `7a197b8`: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s
+- `T-P-4` done 2026-12-17 · automated as the check `wake`; last passed 2026-12-14 at `7a197b8`: status asleep, the button woke it in 10 s, asleep again after 134 s; the page's Wake through the domain stays in T-P-5
 - `B-P-9` closed 2026-12-16 · `tests/wake-playtest.sh` tells awake from asleep at the daemon's check address, any answer below 500, with the key only on the Ollama or llama.cpp address's host; it unloads and reads `/api/ps` only when an Ollama address is set, and leaves llama.cpp's models to froaky's keep-alive, its `/models/unload` being out of the model token's reach
 - `F-M-18` done 2026-12-16 · the MCP tools `status` and `models` read llama.cpp's `/v1/models` at the panel's llama.cpp address (0.9.0~ynh1, upgraded 2026-12-16, tier 3 passed): "Awake. llama.cpp has in memory: gemma4-e4b-qat-64k." and its 7 listed models; the check address set to froaky's `/api/llamacpp/v1/models`, then the Ollama address emptied: no `ollama/` routes left, the aliases and `llamacpp/*` answering. Hidden models stay out of both lists, as froaky leaves them out of its own
 - `F-P-14` done 2026-12-14 · `llamacpp/*`, a database model on `openai/*` at froaky's `/api/llamacpp/v1` with its model token (after B-P-8, 0.8.0~ynh2): its 7 models listed, chat 200, embeddings 768 dimensions through the wildcard with no extra route, a cold load of `gemma4-12b-qat-128k` in 19 s; RikkaHub moved (4 chats 200 on `llamacpp/gemma4-12b-qat-64k`; llama.cpp ignores `think: false`, `reasoning_effort: "none"` turns thinking off); Hermes left on `ollama/`, likely dropped; `doc/api.md` says which route serves what. The wake from asleep is T-W-1
@@ -99,7 +79,6 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 - `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)
 - `F-P-13` done 2026-12-13 · `docs-transcribe` points at `openai/deepdml/faster-whisper-large-v3-turbo-ct2` (PATCH `/model/<id>/update`, same id and address); a French sentence spoken by Speaches through Whoopy came back word for word in 4.6 s, Speaches holding turbo
 - `T-P-6` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2 in a browser on the daemon's loopback port with LiteLLM's sign-in: the package's two routes with no Remove, a taken prefix refused, the loopback warning, a server added on the proxy's `/v1` with its key never shown, listed and a chat 200, removed and gone; the first run on 0.7.0~ynh1 found one row per model with a Remove that dropped the whole server
-- `T-M-11` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2, same setup: signed out asks to sign in; the six servers listed, `whoopy` from the package; `tm11check` added, 4 tools with a key, 401 without; removed, gone, refused by the gateway
 - `F-W-4` done 2026-12-13 · a check address in the wake settings (empty: Ollama's `/api/version`), suggested from `/model/info` on the Config tab; asleep, starting and awake on the page, the CLI and the MCP tools; without a MAC, reachable or not and no Wake (0.7.0~ynh1)
 - `F-P-12` done 2026-12-13 · a Providers tab lists, adds and removes `<prefix>/*` servers on `openai/*` with the `/ui/` sign-in; not LAN-only, since `/ui/` already manages models from anywhere (0.7.0~ynh1)
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional

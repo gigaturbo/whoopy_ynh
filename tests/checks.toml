@@ -92,27 +92,36 @@ run = "PLAYWRIGHT_BROWSERS_PATH=/var/cache/ms-playwright uv run -q --no-project 
 covers = ["installed:/etc/nginx/conf.d/*.d/whoopy.conf", "installed:/etc/ssowat/conf.json",
           "conf/nginx.conf", "manifest.toml"]
 
+[check.tabs]
+tier = 3
+run = "PLAYWRIGHT_BROWSERS_PATH=/var/cache/ms-playwright uv run -q --no-project --with playwright==1.62.0 python -I tests/live/page.py"
+covers = ["installed:/var/www/whoopy/web/index.html", "installed:/var/www/whoopy/bin/whoopy",
+          "conf/index.html", "whoopy/src/serve.rs", "tests/live/_live.py"]
+
+# Signs in to the admin page, adds and removes a test MCP server: see the script.
+[check.tabs-admin]
+tier = 3
+id = "T-M-11"
+disruptive = true
+run = "PLAYWRIGHT_BROWSERS_PATH=/var/cache/ms-playwright uv run -q --no-project --with playwright==1.62.0 python -I tests/live/page.py --admin"
+covers = ["installed:/var/www/whoopy/web/index.html", "installed:/var/www/whoopy/config/config.yaml",
+          "conf/index.html", "conf/config.yaml", "whoopy/src/serve.rs", "conf/requirements.txt",
+          "tests/live/page.py", "tests/live/_live.py"]
+
+# Wakes the AI machine and waits for it to sleep, three times; its inputs
+# are in ~/.config/whoopy/wake-playtest.env: see the script.
+[check.wake]
+tier = 3
+id = "T-P-4,T-W-1,T-W-2"
+disruptive = true
+run = "tests/wake-playtest.sh"
+covers = ["installed:/var/www/whoopy/bin/whoopy", "installed:/etc/systemd/system/whoopy*.service",
+          "installed:/var/www/whoopy/config/whoopy_wake.py",
+          "whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
+          "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env"]
+
 # Tier 4: by hand, from the recipe of the same id in whoopy-kb.
 # Record a pass with: checks.py pass <name> "<result line>"
-# T-W-1, T-W-2 and T-P-4 run together by tests/wake-playtest.sh.
-
-[check.wake-page]
-tier = 4
-id = "T-P-4"
-covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
-          "conf/wake.service", "conf/wake.env", "tests/wake-playtest.sh"]
-
-[check.wake-request]
-tier = 4
-id = "T-W-1"
-covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
-          "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env", "tests/wake-playtest.sh"]
-
-[check.wake-failed]
-tier = 4
-id = "T-W-2"
-covers = ["whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
-          "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env", "tests/wake-playtest.sh"]
 
 [check.page]
 tier = 4
@@ -128,11 +137,6 @@ covers = ["manifest.toml", "conf/config.yaml", "conf/app.env", "conf/wake.env", 
 [check.providers]
 tier = 4
 id = "T-P-6"
-covers = ["conf/index.html", "conf/nginx.conf", "conf/requirements.txt"]
-
-[check.page-mcp]
-tier = 4
-id = "T-M-11"
 covers = ["conf/index.html", "conf/requirements.txt"]
 
 [check.backup-restore]

@@ -34,9 +34,10 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_NoRedirect)
 
 
-def http(url, key=None, body=None, headers=None, timeout=30):
+def http(url, key=None, body=None, headers=None, timeout=30, method=None):
     """(status, response headers, body text) of one request, redirects not
-    followed. A JSON body is sent as POST; key goes in as a Bearer token."""
+    followed. A JSON body is sent as POST unless method says otherwise; key
+    goes in as a Bearer token."""
     h = dict(headers or {})
     if key is not None:
         h["Authorization"] = f"Bearer {key}"
@@ -44,7 +45,7 @@ def http(url, key=None, body=None, headers=None, timeout=30):
     if body is not None:
         data = json.dumps(body).encode()
         h["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, headers=h)
+    req = urllib.request.Request(url, data=data, headers=h, method=method)
     try:
         with _opener.open(req, timeout=timeout) as r:
             return r.status, r.headers, r.read().decode(errors="replace")
