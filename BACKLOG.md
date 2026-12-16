@@ -15,7 +15,14 @@ runtime.
 
 ## Bugs
 
-None open.
+### B-P-9 · the wake playtest needs an Ollama address
+
+`todo` `filed 2026-12-16`
+
+`tests/wake-playtest.sh` tells awake from asleep with Ollama's `/api/version`
+and unloads Ollama's models. Since 2026-12-16 this server has no Ollama
+address: the script must use the check address and llama.cpp instead, so
+T-P-4, T-W-1 and T-W-2 can run again.
 
 ## Features
 
@@ -46,6 +53,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `F-M-18` done 2026-12-16 · the MCP tools `status` and `models` read llama.cpp's `/v1/models` at the panel's llama.cpp address (0.9.0~ynh1, upgraded 2026-12-16, tier 3 passed): "Awake. llama.cpp has in memory: gemma4-e4b-qat-64k." and its 7 listed models; the check address set to froaky's `/api/llamacpp/v1/models`, then the Ollama address emptied: no `ollama/` routes left, the aliases and `llamacpp/*` answering. Hidden models stay out of both lists, as froaky leaves them out of its own
 - `T-P-4` done `playtest` 2026-12-14 at `7a197b8` · 0.8.0~ynh2, `tests/wake-playtest.sh` on `llamacpp/gemma4-12b-qat-64k` with froaky's keep-alive 1 min and idle 2 min: status asleep, the button woke it in 10 s, status awake with the last wake, asleep again after 134 s; the page's Wake from a phone through the domain, "Awake after 9 s."
 - `T-W-1` done `playtest` 2026-12-14 at `7a197b8` · same run: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s; the `keep_alive` line does not apply to llama.cpp
 - `T-W-2` done `playtest` 2026-12-14 at `7a197b8` · same run: a made-up MAC and 20 s, 503 in 21 s naming the AI machine, then 503 in 0 s ("a wake failed less than 15 s ago"); the settings restored
