@@ -128,12 +128,13 @@ tier = 4
 id = "T-P-5"
 covers = ["conf/index.html", "conf/icons/**", "conf/nginx.conf", "whoopy/src/serve.rs"]
 
+# config.yaml's render without an address is tier 1 (check_config.py).
 [check.install-no-ollama]
 tier = 4
 id = "T-P-7"
-covers = ["manifest.toml", "conf/config.yaml", "conf/app.env", "conf/wake.env", "doc/POST_INSTALL.md",
-          "scripts/install", "scripts/_common.sh", "whoopy/src/ollama.rs"]
+covers = ["manifest.toml", "conf/config.yaml", "scripts/install", "scripts/_common.sh"]
 
+# A real model server added and removed; the form's refusals are tabs-admin.
 [check.providers]
 tier = 4
 id = "T-P-6"
