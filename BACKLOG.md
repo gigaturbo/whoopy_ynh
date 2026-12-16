@@ -15,7 +15,21 @@ runtime.
 
 ## Bugs
 
-None open.
+### B-M-19 · an MCP client reconnects to /mcp/<server> every second
+
+`open` `medium` `filed 2026-12-17`
+
+Claude Code (Buddy on the phone, `claude-code (sdk-cli)`) sends `GET /mcp/docs` once a second for as long as a chat is open: 663 requests from one address in an evening. LiteLLM answers the client's listening stream with a 200 of about 3 KB and closes it, so the client opens it again at once. The tools still answer, but the log fills and every proxied server is asked again.
+
+**Fix:** check whether LiteLLM 1.108.24 can hold the GET stream open or answer 405 (which the MCP spec lets a client take as "no stream"), and settle on one in the nginx location or upstream.
+
+### B-M-20 · LiteLLM logs a semantic_router error every 30 s
+
+`open` `low` `filed 2026-12-17`
+
+`semantic_tool_filter.py` logs "Failed to build router from MCP registry: No module named 'semantic_router'" as an ERROR, with a warning, every 30 s, though Whoopy's config names no semantic filter. It buries real errors in `journalctl -u whoopy`.
+
+**Fix:** find the setting that turns LiteLLM's semantic tool filter off, or install the `semantic-router` extra if it is wanted, and add it to the package.
 
 ## Features
 
