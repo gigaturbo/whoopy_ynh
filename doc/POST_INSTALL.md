@@ -16,6 +16,6 @@ Whoopy is installed at https://__DOMAIN__/. First steps:
 
    `curl https://__DOMAIN__/v1/models -H "Authorization: Bearer <key>"` lists the names.
 
-4. **Optional, if the AI machine sleeps**: on https://__DOMAIN__/, Config tab, {% if not ollama_url %}enter an address that answers once it is ready (the Providers tab's servers are suggested), {% endif %}enter its MAC address, tick "Wake the AI machine when a request needs it", Save. Wake-on-LAN must be enabled on its network card.
+4. **Optional, if the AI machine sleeps**: on https://__DOMAIN__/, Config tab, {% if not ollama_url %}enter the ready check address, an address that answers once it is ready (the Providers tab's servers are suggested), {% endif %}enter its MAC address, tick "Wake the AI machine when a request needs it", Save. Wake-on-LAN must be enabled on its network card.
 
 Everything else (settings, commands, MCP servers, other model servers) is on Whoopy's page in the webadmin, and in the [documentation](https://github.com/gigaturbo/whoopy_ynh/tree/main/doc).

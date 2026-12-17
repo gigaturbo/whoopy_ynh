@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0~ynh2 (2026-12-17)
+
+- [x] **FEAT** the status page is shorter on a phone: Servers and Add sections on Providers and MCP Servers, help behind (?) hints, short field labels, the broadcast and the wait folded on Config (F-P-15)
+
 ## 0.9.0~ynh1 (2026-12-16)
 
 - [x] **FEAT** the MCP tools list llama.cpp's models and those it has in memory, from a llama.cpp address set in the config panel, instead of Ollama's (F-M-18)

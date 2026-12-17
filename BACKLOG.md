@@ -33,7 +33,13 @@ Claude Code (Buddy on the phone, `claude-code (sdk-cli)`) sends `GET /mcp/docs` 
 
 ## Features
 
-None open.
+### F-P-15 · the status page follows pokestyle-ui rule 12
+
+`wip` `small` `filed 2026-12-17`
+
+On a phone the MCP Servers tab ran to 2180px with 4 servers and Providers to 1389px, the tab row hid Config past the edge with no sign, help sat as paragraphs in the panels and the form labels were sentences. Now: Servers and Add sections under 75em (side by side from 75em, `.subnav.narrow`), (?) hints, short labels, the broadcast and the wait folded on Config, a shade on the tab row. Same sample after: Providers 863px, MCP Servers 1578px.
+
+**Left:** upgrade the installed app (ask first), then the tier-3 `tabs` check and a look on the phone.
 
 ## Tests
 

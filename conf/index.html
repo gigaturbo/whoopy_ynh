@@ -28,7 +28,7 @@
 @font-face{font-family:Fredoka;src:url(/fredoka.woff2) format("woff2");font-weight:300 700;font-display:swap}
 html{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
 body{margin:0}
-h1,h2,h3,.tabs a,button,.btn,.chip{font-family:Fredoka,system-ui,sans-serif}
+h1,h2,h3,.tabs a,.subnav a,button,.btn,.chip{font-family:Fredoka,system-ui,sans-serif}
 code,.mono{font-family:ui-monospace,"DejaVu Sans Mono",monospace;overflow-wrap:anywhere}
 a{color:var(--main)}
 :focus-visible{outline:3px solid var(--main);outline-offset:2px}
@@ -47,9 +47,13 @@ a{color:var(--main)}
 /* tabs: room on the left for the mascot's overhang */
 .tabs{display:flex;gap:var(--s-1);padding:0 var(--s-5) 0 calc(7em + var(--s-6));position:relative;
   background:var(--panel);border-bottom:2px solid var(--line);overflow-x:auto}
-.tabs a{padding:var(--s-3) var(--s-4);min-height:44px;color:var(--ink);text-decoration:none;
+.tabs a,.subnav a{padding:var(--s-3) var(--s-4);min-height:44px;color:var(--ink);text-decoration:none;
   border-bottom:4px solid transparent;white-space:nowrap}
-.tabs a[aria-current=page]{border-bottom-color:var(--main);color:var(--main)}
+.tabs a[aria-current=page],.subnav a[aria-current=page]{border-bottom-color:var(--main);color:var(--main)}
+/* a row that scrolls shades the edge with more to see (layout.md) */
+.tabs,.subnav{--under:var(--bg);background:linear-gradient(to left,var(--under),var(--under)) right/1.5rem 100% no-repeat local,
+  linear-gradient(to left,var(--line),transparent) right/1.5rem 100% no-repeat scroll}
+.tabs{--under:var(--panel);background-color:var(--panel)}
 .tabs a.ext{color:var(--muted)}
 .tabs a:not(.ext)+a.ext{margin-left:auto;border-left:2px solid var(--line)}
 .ext-icon{width:.8em;height:.8em;margin-left:.25em;vertical-align:-.05em}
@@ -81,7 +85,7 @@ input,select,textarea{min-height:44px;padding:var(--s-2);background:var(--panel-
   .band h1{font-size:1.5rem}
   .mascot{width:4.5em;margin-bottom:-1.5em}
   .tabs{padding-left:calc(4.5em + var(--s-4))}
-  .tabs a{flex:1 0 auto;text-align:center;padding:var(--s-3) var(--s-2)}
+  .tabs a,.subnav a{flex:1 0 auto;text-align:center;padding:var(--s-3) var(--s-2)}
   .panels{padding:var(--s-5) var(--s-3)}
   .row{grid-template-columns:1fr}}
 
@@ -119,7 +123,6 @@ button:disabled{opacity:.5;cursor:default;box-shadow:none}
 .msg{margin:var(--s-3) 0 0;color:var(--muted)}
 .msg:empty{display:none}
 .msg.bad{color:var(--bad)}
-.hint{color:var(--muted);font-size:.9rem}
 h3{font-size:1.1rem;margin:var(--s-5) 0 var(--s-3)}
 form{display:grid;gap:var(--s-3)}
 form[hidden]{display:none}
@@ -136,7 +139,38 @@ tbody label.check{font-size:.9rem}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s-3)}
 tbody tr[hidden]{display:none}
 .warn-text{color:var(--warn)}
-[hidden]{display:none!important}
+
+/* sections, on a narrow screen only: from 75em the list and its Add panel sit side by side */
+[hidden],.away{display:none!important}
+.subnav{grid-column:1/-1;display:flex;gap:var(--s-1);overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:calc(-1*var(--s-3))}
+@media (min-width:75em){.subnav.narrow{display:none}
+  .panels>.away:not([hidden]){display:block!important}}
+
+/* (?) hints and folded extras (layout.md) */
+:root{--tap:2.25rem}
+@media (max-width:40em){:root{--tap:44px}}
+.head,.lab{position:relative;display:flex;align-items:center;gap:var(--s-2)}
+.head{flex-wrap:wrap;margin:0 0 var(--s-3)}
+.head h2{margin:0}
+.lab label{color:var(--muted)}
+details.hint{flex:none;font-size:1rem}
+details.hint>summary{display:grid;place-items:center;width:var(--tap);height:var(--tap);margin:calc((1.5rem - var(--tap))/2);
+  list-style:none;cursor:pointer;color:var(--muted);font:600 .875rem/1 Fredoka,system-ui,sans-serif;
+  outline:2px solid currentColor;outline-offset:calc((1.5rem - var(--tap))/2)}
+details.hint>summary::-webkit-details-marker{display:none}
+details.hint>summary:focus-visible{outline:3px solid var(--main)}
+details.hint>summary:hover,details.hint[open]>summary{color:var(--main-ink);outline-color:var(--main);
+  background:linear-gradient(var(--main),var(--main)) center/1.5rem 1.5rem no-repeat}
+/* a closed hint's text must not take a box: check_page.py counts it as an overlap */
+details.hint:not([open])>p{display:none}
+details.hint>p{position:absolute;z-index:4;top:calc(100% + var(--s-2));left:0;width:max-content;max-width:min(24rem,100cqw);
+  margin:0;padding:var(--s-2) var(--s-3);background:var(--panel-2);border:2px solid var(--line);box-shadow:4px 4px 0 var(--second);
+  color:var(--ink);font:400 .875rem/1.45 system-ui,sans-serif}
+details.more>summary{cursor:pointer;color:var(--muted);min-height:var(--tap);display:flex;align-items:center;gap:var(--s-2)}
+details.more>summary::before{content:"";border:.35em solid transparent;border-left-color:currentColor;border-right:0}
+details.more[open]>summary::before{border:.35em solid transparent;border-top-color:currentColor;border-bottom:0}
+/* a details' content ignores its gap */
+details.more>.row{margin-top:var(--s-3)}
 </style>
 </head>
 <body>
@@ -169,69 +203,79 @@ tbody tr[hidden]{display:none}
       <dt class="can-wake">Last wake</dt><dd class="can-wake" id="last">…</dd>
     </dl>
     <button id="wake" class="main can-wake" type="button">Wake</button>
-    <p id="no-mac" class="hint" hidden>To wake it from here, save its MAC address on the
+    <p id="no-mac" class="msg" hidden>To wake it from here, save its MAC address on the
       <a href="#config">Config</a> tab.</p>
-    <p id="no-check" class="hint" hidden>No Ollama address is set: save the address that
-      answers once the machine is ready on the <a href="#config">Config</a> tab.</p>
+    <p id="no-check" class="msg" hidden>No Ollama address is set: save a ready check address
+      on the <a href="#config">Config</a> tab.</p>
     <p id="message" class="msg"></p>
   </section>
-  <section class="panel span2" data-panel="providers" hidden>
-    <h2>Model servers</h2>
+  <nav class="subnav narrow" data-panel="providers" aria-label="Providers sections" hidden><a
+    href="#providers/list">Servers</a><a href="#providers/add">Add</a></nav>
+  <section class="panel span2" data-panel="providers" data-sub="list" hidden>
+    <div class="head"><h2>Model servers</h2>
+      <details class="hint"><summary aria-label="About model servers">?</summary><p>Each
+      server's models are listed at /v1/models as &lt;prefix&gt;/&lt;model id&gt;. A server on
+      the AI machine wakes it when a request needs it. Prices, limits and single models are
+      in the <a href="/ui/" target="_blank" rel="noopener">admin page<svg class="ext-icon"
+      viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="square" stroke-linejoin="miter"><path d="M7 3H3v10h10V9"/><path d="M9 2h5v5M14 2 7 9"/></svg><span
+      class="sr">(opens in a new tab)</span></a> (Models).</p></details></div>
     <div class="scroll"><table class="cards" id="prov-table" hidden>
       <thead><tr><th>Models</th><th>Address</th><th>Actions</th></tr></thead>
       <tbody id="prov-list"></tbody>
     </table></div>
     <p id="prov-message" class="msg" role="status"></p>
-    <p class="hint">Each server's models are listed at /v1/models under its prefix,
-      e.g. llama/&lt;model id&gt;. A server on the AI machine wakes it when a request
-      needs it. Prices, limits and single models are in the
-      <a href="/ui/" target="_blank" rel="noopener">admin page<svg class="ext-icon"
-      viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="square" stroke-linejoin="miter"><path d="M7 3H3v10h10V9"/><path d="M9 2h5v5M14 2 7 9"/></svg><span
-      class="sr">(opens in a new tab)</span></a> (Models).</p>
   </section>
-  <section class="panel" data-panel="providers" hidden>
+  <section class="panel" data-panel="providers" data-sub="add" hidden>
     <h2>Add a server</h2>
     <form id="prov-add" hidden>
-      <label class="row"><span>Prefix of its models</span>
-        <input type="text" name="prefix" required pattern="[a-z0-9][a-z0-9\-]{0,31}"
-               title="Lower-case letters, digits and -" placeholder="llama" autocomplete="off"></label>
-      <label class="row"><span>OpenAI-style address, llama.cpp, vLLM or LM Studio</span>
-        <input type="url" name="url" required placeholder="http://192.168.1.20:8080/v1"></label>
-      <label class="row"><span>API key, empty if it asks for none</span>
-        <input type="password" name="key" autocomplete="off"></label>
+      <div class="row"><div class="lab"><label for="prov-prefix">Prefix</label>
+        <details class="hint"><summary aria-label="About the prefix">?</summary><p>Its models
+        are called &lt;prefix&gt;/&lt;model id&gt;. Lower-case letters, digits and -.</p></details></div>
+        <input id="prov-prefix" type="text" name="prefix" required pattern="[a-z0-9][a-z0-9\-]{0,31}"
+               title="Lower-case letters, digits and -" placeholder="llama" autocomplete="off"></div>
+      <div class="row"><div class="lab"><label for="prov-url">Address</label>
+        <details class="hint"><summary aria-label="About the address">?</summary><p>An
+        OpenAI-style address, usually ending in /v1: llama.cpp, vLLM, LM Studio.</p></details></div>
+        <input id="prov-url" type="url" name="url" required placeholder="http://192.168.1.20:8080/v1"></div>
+      <label class="row"><span>API key</span>
+        <input type="password" name="key" autocomplete="off" placeholder="Empty if it asks for none"></label>
       <p id="prov-loopback" class="warn-text" hidden>A server on this machine: add its port to the
         loopback ports in the YunoHost config panel, or Whoopy cannot reach it.</p>
       <button type="submit" class="main">Add</button>
     </form>
     <p id="prov-add-message" class="msg" role="status"></p>
   </section>
-  <section class="panel span2" data-panel="mcp-servers" id="mcp" hidden>
-    <h2>MCP servers</h2>
+  <nav class="subnav narrow" data-panel="mcp-servers" aria-label="MCP Servers sections" hidden><a
+    href="#mcp-servers/list">Servers</a><a href="#mcp-servers/add">Add</a></nav>
+  <section class="panel span2" data-panel="mcp-servers" data-sub="list" id="mcp" hidden>
+    <div class="head"><h2>MCP servers</h2>
+      <details class="hint"><summary aria-label="About MCP servers">?</summary><p>From the
+      internet off: a server answers the local networks only. Every key off: only the keys
+      granted it may use it; grants and tool filters are in the
+      <a href="/ui/" target="_blank" rel="noopener">admin page<svg class="ext-icon"
+      viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
+      stroke-linecap="square" stroke-linejoin="miter"><path d="M7 3H3v10h10V9"/><path d="M9 2h5v5M14 2 7 9"/></svg><span
+      class="sr">(opens in a new tab)</span></a>. Who may use
+      /mcp/whoopy is set in the YunoHost config panel.</p></details></div>
     <div class="scroll"><table class="cards" id="mcp-table" hidden>
       <thead><tr><th>Server</th><th>From the internet</th><th>Every key</th><th>Actions</th></tr></thead>
       <tbody id="mcp-list"></tbody>
     </table></div>
     <p id="mcp-message" class="msg" role="status"></p>
-    <p class="hint">"From the internet" is Whoopy's: without it a server answers
-      the local networks only. "Every key" is LiteLLM's: without it only the keys
-      granted the server may use it. Grants per key and tool filters are in the
-      <a href="/ui/" target="_blank" rel="noopener">admin page<svg class="ext-icon"
-      viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"
-      stroke-linecap="square" stroke-linejoin="miter"><path d="M7 3H3v10h10V9"/><path d="M9 2h5v5M14 2 7 9"/></svg><span
-      class="sr">(opens in a new tab)</span></a> (MCP Servers, Virtual Keys). Who may use
-      /mcp/whoopy is set in the YunoHost config panel.</p>
   </section>
-  <section class="panel" data-panel="mcp-servers" id="mcp-new" hidden>
+  <section class="panel" data-panel="mcp-servers" data-sub="add" id="mcp-new" hidden>
     <h2>Add a server</h2>
     <form id="mcp-add" hidden>
-      <label class="row"><span>Name, served at /mcp/&lt;name&gt;</span>
-        <input type="text" name="name" required pattern="[a-z0-9_]{1,32}"
-               title="Lower-case letters, digits and _" autocomplete="off"></label>
+      <div class="row"><div class="lab"><label for="mcp-name">Name</label>
+        <details class="hint"><summary aria-label="About the name">?</summary><p>Served at
+        /mcp/&lt;name&gt;. Lower-case letters, digits and _.</p></details></div>
+        <input id="mcp-name" type="text" name="name" required pattern="[a-z0-9_]{1,32}"
+               title="Lower-case letters, digits and _" placeholder="docs" autocomplete="off"></div>
       <label class="row"><span>Address</span>
         <input type="url" name="url" required placeholder="http://127.0.0.1:8770/mcp"></label>
-      <label class="row"><span>Bearer token, empty if it asks for none</span>
-        <input type="password" name="token" autocomplete="off"></label>
+      <label class="row"><span>Bearer token</span>
+        <input type="password" name="token" autocomplete="off" placeholder="Empty if it asks for none"></label>
       <label class="check"><input type="checkbox" name="all" checked> Every key may use it</label>
       <button type="submit" class="main">Add</button>
     </form>
@@ -242,19 +286,35 @@ tbody tr[hidden]{display:none}
     <form id="set-form" hidden>
       <label class="check"><input type="checkbox" name="wol_enabled">
         Wake the AI machine when a request needs it</label>
-      <label class="row"><span>Address that answers once the machine is ready</span>
-        <input type="url" name="check_url" list="check-suggestions" autocomplete="off"></label>
+      <div class="row"><div class="lab"><label for="set-check">Ready check address</label>
+        <details class="hint"><summary aria-label="About the ready check address">?</summary><p>An
+        address on the AI machine that answers once its model server is up, suggested from the
+        Providers tab's servers. Empty: the Ollama address's /api/version.</p></details></div>
+        <input id="set-check" type="url" name="check_url" list="check-suggestions" autocomplete="off"></div>
       <datalist id="check-suggestions"></datalist>
-      <label class="row"><span>MAC address of its network card, the one with Wake-on-LAN on</span>
-        <input type="text" name="wol_mac" placeholder="aa:bb:cc:dd:ee:ff" autocomplete="off"
-               pattern="([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}"></label>
-      <label class="row"><span>Broadcast address for the wake packet</span>
-        <input type="text" name="wol_broadcast" required placeholder="255.255.255.255"></label>
-      <label class="row"><span>Seconds to wait for the AI machine after a wake, 10 to 540</span>
-        <input type="number" name="wake_timeout_s" required min="10" max="540"></label>
-      <label class="row"><span>How long a model stays loaded after a request, e.g. 5m; empty: Ollama's own</span>
-        <input type="text" name="keep_alive" pattern="[0-9]+[smh]" autocomplete="off"></label>
+      <div class="row"><div class="lab"><label for="set-mac">MAC address</label>
+        <details class="hint"><summary aria-label="About the MAC address">?</summary><p>Of the AI
+        machine's network card with Wake-on-LAN on. Needed to switch the wake on.</p></details></div>
+        <input id="set-mac" type="text" name="wol_mac" placeholder="aa:bb:cc:dd:ee:ff" autocomplete="off"
+               pattern="([0-9a-fA-F]{2}[:\-]){5}[0-9a-fA-F]{2}"></div>
+      <div class="row"><div class="lab"><label for="set-keep">Keep a model loaded</label>
+        <details class="hint"><summary aria-label="About keeping a model loaded">?</summary><p>How
+        long a chat model stays in memory after a request, e.g. 5m or 1h. Empty: Ollama's own
+        setting.</p></details></div>
+        <input id="set-keep" type="text" name="keep_alive" pattern="[0-9]+[smh]" autocomplete="off"
+               placeholder="Ollama's own, e.g. 5m"></div>
       <button type="submit" class="main">Save</button>
+      <details class="more"><summary>Change the broadcast and the wait</summary>
+        <div class="row"><div class="lab"><label for="set-bcast">Broadcast address</label>
+          <details class="hint"><summary aria-label="About the broadcast address">?</summary><p>Where
+          the wake packet goes. The subnet's own broadcast if this server has several
+          networks.</p></details></div>
+          <input id="set-bcast" type="text" name="wol_broadcast" placeholder="255.255.255.255"></div>
+        <div class="row"><div class="lab"><label for="set-wait">Seconds to wait</label>
+          <details class="hint"><summary aria-label="About the wait">?</summary><p>For the AI
+          machine after a wake, 10 to 540. Past it the request fails.</p></details></div>
+          <input id="set-wait" type="number" name="wake_timeout_s" min="10" max="540" placeholder="90"></div>
+      </details>
     </form>
     <p id="set-message" class="msg" role="status"></p>
   </section>
@@ -725,7 +785,9 @@ $("set-form").addEventListener("submit", async (ev) => {
   const f = ev.target.elements;
   const body = {
     wol_enabled: f.wol_enabled.checked, wol_mac: f.wol_mac.value.trim(),
-    wol_broadcast: f.wol_broadcast.value.trim(), wake_timeout_s: Number(f.wake_timeout_s.value),
+    // Folded fields, so never required: empty sends the daemon's default.
+    wol_broadcast: f.wol_broadcast.value.trim() || "255.255.255.255",
+    wake_timeout_s: Number(f.wake_timeout_s.value || 90),
     keep_alive: f.keep_alive.value.trim(), check_url: f.check_url.value.trim(),
   };
   try {
@@ -741,20 +803,38 @@ $("set-form").addEventListener("submit", async (ev) => {
   } catch (e) { tell("set-message", e.message || String(e), true); }
 });
 
-// The in-page tabs: the address's #part names the panel shown, none is Status.
+// The in-page tabs: the address's #part is `tab` or `tab/section`, none is
+// Status. An unknown or missing section shows the tab's first; from 75em the
+// CSS shows every section of a tab side by side.
 function showTab() {
-  const tab = location.hash.slice(1) || "status";
-  const known = document.querySelector(`[data-panel="${CSS.escape(tab)}"]`) ? tab : "status";
-  for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== known;
-  // Read by the wide layout, which widens the page for the MCP Servers tab only.
-  document.querySelector("main").dataset.tab = known;
-  for (const a of document.querySelectorAll("nav.tabs a[data-tab]")) {
-    if (a.dataset.tab === known) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  }
+  let [tab, sub] = location.hash.slice(1).split("/");
+  if (!document.querySelector(`[data-panel="${CSS.escape(tab)}"]`)) tab = "status";
+  const subs = [...document.querySelectorAll(`.subnav[data-panel="${CSS.escape(tab)}"] a`)]
+    .map((a) => a.hash.split("/")[1]);
+  if (!subs.includes(sub)) sub = subs[0];
+  const here = sub ? `${tab}/${sub}` : tab;
+  for (const p of document.querySelectorAll("[data-panel]")) p.hidden = p.dataset.panel !== tab;
+  for (const p of document.querySelectorAll("[data-sub]")) p.classList.toggle("away", p.dataset.sub !== sub);
+  // Read by the wide layout, which widens the page for the two-panel tabs only.
+  document.querySelector("main").dataset.tab = tab;
+  const mark = (a, on) => (on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  for (const a of document.querySelectorAll("nav.tabs a[data-tab]")) mark(a, a.dataset.tab === tab);
+  for (const a of document.querySelectorAll(".subnav a")) mark(a, a.hash === `#${here}`);
+  if (location.hash && location.hash !== `#${here}`) history.replaceState(null, "", `#${here}`);
 }
 window.addEventListener("hashchange", showTab);
 showTab();
+
+// One (?) hint open at a time; a click elsewhere or Escape closes it.
+for (const d of document.querySelectorAll("details.hint")) d.addEventListener("toggle", () => {
+  if (d.open) for (const o of document.querySelectorAll("details.hint[open]")) if (o !== d) o.open = false;
+});
+document.addEventListener("click", (ev) => {
+  for (const d of document.querySelectorAll("details.hint[open]")) if (!d.contains(ev.target)) d.open = false;
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") for (const d of document.querySelectorAll("details.hint[open]")) d.open = false;
+});
 
 loadSettings();
 listProviders();

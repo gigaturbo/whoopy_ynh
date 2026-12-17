@@ -4,7 +4,7 @@ Whoopy is one authenticated API at https://__DOMAIN__/v1 for your model servers:
 
 | What | Where | Who |
 |---|---|---|
-| Waking the AI machine, the address that tells it is ready, its MAC, the wait, how long a model stays loaded | https://__DOMAIN__/, Config tab | the group allowed on the status page |
+| Waking the AI machine, the ready check address, its MAC, the wait, how long a model stays loaded | https://__DOMAIN__/, Config tab | the group allowed on the status page |
 | Other model servers (llama.cpp, vLLM, LM Studio) | https://__DOMAIN__/, Providers tab | the same group, signed in to LiteLLM's admin page |
 | MCP servers, and which answer from the internet | https://__DOMAIN__/, MCP Servers tab | the same group, signed in to LiteLLM's admin page |
 | The Ollama address and its proxy key, network access, the admin password, the master key | this app's Configuration panel | YunoHost admins |
