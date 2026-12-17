@@ -86,5 +86,5 @@ name = "Whoopy"
         [main.master_key.new_master_key]
         ask = "Replace the master key"
         type = "button"
-        style = "warning"
+        style = "danger"
         help = "Scripts using the old master key stop working. Tokens made in the admin page keep working."

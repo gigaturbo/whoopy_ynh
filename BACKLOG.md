@@ -31,14 +31,6 @@ Claude Code (Buddy on the phone, `claude-code (sdk-cli)`) sends `GET /mcp/docs` 
 
 **Fix:** find the setting that turns LiteLLM's semantic tool filter off, or install the `semantic-router` extra if it is wanted, and add it to the package.
 
-### B-P-21 · the linter refuses the master key button's style
-
-`open` `low` `filed 2026-12-17`
-
-YunoHost's package linter rejects `style = "warning"` on `new_master_key` in `config_panel.toml`: a button's style is one of `info`, `danger` or `success`. Found by the CI run of 2026-12-17; the webadmin may show the button unstyled.
-
-**Fix:** `style = "danger"`, since the button cuts off scripts using the old key.
-
 ## Features
 
 None open.
@@ -84,6 +76,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `B-P-21` fixed 2026-12-17 · the linter refused `style = "warning"` on `new_master_key`; the button is `danger`, the panel check passes
 - `T-M-11` done 2026-12-17 · automated as the check `tabs-admin` (tier 3, disruptive), its signed-out half in `tabs`; last by hand 2026-12-13 at `ff122c0`: signed out asks to sign in, `whoopy` from the package, a test server added with 4 tools, removed and gone
 - `T-W-2` done 2026-12-17 · automated as the check `wake` (tier 3, disruptive); last passed 2026-12-14 at `7a197b8`: 503 in 21 s naming the AI machine, then 503 in 0 s, the settings restored
 - `T-W-1` done 2026-12-17 · automated as the check `wake`; last passed 2026-12-14 at `7a197b8`: a chat from asleep 200 in 33 s, one resume, asleep again after 214 s
