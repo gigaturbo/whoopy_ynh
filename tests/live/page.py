@@ -78,7 +78,9 @@ def signed_in(page, web, litellm, key):
     yield "the admin user signs in", r.status in (200, 303) and any(
         c["name"] == "token" for c in page.context.cookies(litellm))
 
+    # From the signed-out tabs this is a hash change: reload so the page reads the new session.
     page.goto(web + "/#mcp-servers")
+    page.reload()
     row = page.locator("#mcp-list tr", has_text="/mcp/whoopy")
     if setting("whoopy_mcp") != "off":
         yield "/mcp/whoopy is listed from the package", text(page, "#mcp-list", "from the package") \
