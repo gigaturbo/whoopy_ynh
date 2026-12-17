@@ -54,6 +54,10 @@ steps shown for that case, the page's "No AI machine is set", a model server
 added on the Providers tab and called. Not run here: the package is single
 instance and this server runs the live one.
 
+The install itself now runs in CI (`package_check`, `default` suite): it
+passed 2026-12-17 at `b9498cb`, the page answering and `/v1/models` 401. Left:
+the page's state and a Providers server called, which need that install.
+
 **Do:** the recipe in `whoopy-kb`.
 
 ### T-P-3 · backup, removal and restore
@@ -61,6 +65,8 @@ instance and this server runs the live one.
 `todo` `playtest`
 
 Changed under it: the llama.cpp address and the optional Ollama address in `scripts/_common.sh` and the install questions (`b249d2c`, `01509e8`). Last passed 2026-12-04 at `0f0e4b3`: 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
+
+The mechanics now run in CI: `package_check` passed backup, remove and restore on a fresh install 2026-12-17 at `b9498cb`. This test stays for the live app's own settings, keys and MCP servers, to be turned into a tier-3 disruptive check run at night.
 
 **Do:** the recipe in `whoopy-kb`.
 

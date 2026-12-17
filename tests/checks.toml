@@ -140,6 +140,14 @@ tier = 4
 id = "T-P-6"
 covers = ["conf/index.html", "conf/requirements.txt"]
 
+# YunoHost's package_check in a throwaway container on GitHub: install,
+# backup and restore, upgrades (tests.toml). Run with
+# `gh workflow run package_check`, then record the run's result.
+[check.package-check]
+tier = 4
+covers = ["manifest.toml", "scripts/*", "conf/**", "config_panel.toml", "tests.toml",
+          ".github/workflows/package_check.yml"]
+
 [check.backup-restore]
 tier = 4
 id = "T-P-3"
