@@ -1,0 +1,29 @@
+# The lifecycle tests run by YunoHost's package_check in a throwaway
+# container: install, backup and restore, upgrade. Run by
+# .github/workflows/package_check.yml.
+test_format = 1.0
+
+[default]
+
+    # Whoopy takes a whole domain and has no change_url script.
+    exclude = ["change_url"]
+
+    # Installed with no Ollama address: no ollama/ routes, as on a fresh
+    # install of a server with no Ollama machine (T-P-7's install).
+    args.ollama_url = ""
+
+    # The last release, installed with an Ollama address nothing answers
+    # (TEST-NET-1), then upgraded. These args replace the suite's, and a
+    # question with no default must be answered here.
+    test_upgrade_from.6830fa44c4c53986599165f4a4c648e4a5bffb1a.name = "Upgrade from 0.8.0~ynh1"
+    test_upgrade_from.6830fa44c4c53986599165f4a4c648e4a5bffb1a.args.ollama_url = "http://192.0.2.10:11434"
+    test_upgrade_from.6830fa44c4c53986599165f4a4c648e4a5bffb1a.args.ui_password = "SomeSuperStrongPassword1234"
+
+    # package_check opens the status page to visitors. The model API asks
+    # for a key, so LiteLLM answering 401 shows it is up.
+    [default.curl_tests]
+    home.path = "/"
+    home.expect_title = "Whoopy"
+
+    models.path = "/v1/models"
+    models.expect_return_code = 401
