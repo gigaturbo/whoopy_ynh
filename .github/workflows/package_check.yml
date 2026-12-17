@@ -55,6 +55,9 @@ jobs:
             -e "s#'{str(basedir)}/scripts/install'#'{str(basedir)}/scripts/install' '{str(basedir)}/scripts/_common.sh'#" \
             package_check/lib/parse_tests_toml.py
           grep -q "scripts/_common.sh" package_check/lib/parse_tests_toml.py
+          # The image server names the architecture arm64, package_check aarch64.
+          sed -i 's#images:debian/$DIST/$ARCH#images:debian/$DIST/arm64#' package_check/lib/build_base_lxc.sh
+          grep -q 'images:debian/$DIST/arm64' package_check/lib/build_base_lxc.sh
           python3 -m venv .venv
           # package_check's own needs, and those of the linter it clones.
           .venv/bin/pip install --quiet -r package_check/requirements.txt jsonschema packaging pyparsing six
@@ -71,7 +74,10 @@ jobs:
       - name: Build the arm64 YunoHost image
         working-directory: package_check
         # sg: the incus-admin group is not active in this shell yet.
-        run: sg incus-admin -c "PATH='$GITHUB_WORKSPACE/.venv/bin':\$PATH ./package_check.sh --rebuild"
+        # --rebuild exits 0 even when it fails: check the image is there.
+        run: |
+          sg incus-admin -c "PATH='$GITHUB_WORKSPACE/.venv/bin':\$PATH ./package_check.sh --rebuild"
+          sudo incus image info yunohost-bookworm-stable-appci > /dev/null
 
       - name: Run package_check
         working-directory: package_check
