@@ -33,13 +33,7 @@ Claude Code (Buddy on the phone, `claude-code (sdk-cli)`) sends `GET /mcp/docs` 
 
 ## Features
 
-### F-P-15 · the status page follows pokestyle-ui rule 12
-
-`wip` `small` `filed 2026-12-17`
-
-On a phone the MCP Servers tab ran to 2180px with 4 servers and Providers to 1389px, the tab row hid Config past the edge with no sign, help sat as paragraphs in the panels and the form labels were sentences. Now: Servers and Add sections under 75em (side by side from 75em, `.subnav.narrow`), (?) hints, short labels, the broadcast and the wait folded on Config, a shade on the tab row. Same sample after: Providers 863px, MCP Servers 1578px.
-
-**Left:** upgrade the installed app (ask first), then the tier-3 `tabs` check and a look on the phone.
+None open.
 
 ## Tests
 
@@ -82,6 +76,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `F-P-15` done 2026-12-17 · the status page follows pokestyle-ui rule 12 (0.9.0~ynh2, upgraded 2026-12-17): Servers and Add sections under 75em, (?) hints, short labels, the broadcast and the wait folded, a shade on the tab row; on a phone Providers 1389 to 863px and MCP Servers 2180 to 1578px with 3 and 4 servers; 117 mocked checks, `check_page.py` with no layout fault at six sizes, tier 3 `access`, `portal`, `tabs` passed
 - `B-P-21` fixed 2026-12-17 · the linter refused `style = "warning"` on `new_master_key`; the button is `danger`, the panel check passes
 - `T-M-11` done 2026-12-17 · automated as the check `tabs-admin` (tier 3, disruptive), its signed-out half in `tabs`; last by hand 2026-12-13 at `ff122c0`: signed out asks to sign in, `whoopy` from the package, a test server added with 4 tools, removed and gone
 - `T-W-2` done 2026-12-17 · automated as the check `wake` (tier 3, disruptive); last passed 2026-12-14 at `7a197b8`: 503 in 21 s naming the AI machine, then 503 in 0 s, the settings restored
