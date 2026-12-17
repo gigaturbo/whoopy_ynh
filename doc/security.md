@@ -3,7 +3,7 @@
 What Whoopy does to limit the damage from a bad LiteLLM release or a leaked
 token.
 
-- **LiteLLM is pinned** (1.106.6) and installed from a hash-checked lock file.
+- **LiteLLM is pinned** (1.108.24) and installed from a hash-checked lock file.
   The pin moves only for a fix.
 - **Code is owned by root**, readable by the app. Secrets sit in root-only
   files, read by systemd before it drops privileges.
@@ -24,7 +24,7 @@ token.
 - **Nothing is fetched at runtime**: price list, blog feed and similar
   downloads are off. Prisma's engines are built at install.
 - **The wake service is separate and smaller**: written in Rust, it reads only
-  the wake settings and its own token, never LiteLLM's secrets, and never
+  the wake settings, its own token and the proxy key, never LiteLLM's other secrets, and never
   reaches the internet. Its binary is downloaded from this repository's
   releases and checked against the sha256 in the manifest.
 - **Secrets stay out of YunoHost's logs**: tokens and keys are generated and

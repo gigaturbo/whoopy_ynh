@@ -18,7 +18,7 @@ after install live in two places, split by who may change them.
 | MAC address | empty | its card with Wake-on-LAN enabled; needed to switch the wake on |
 | Broadcast address, under "Change the broadcast and the wait" | `255.255.255.255` | where the wake packet goes; the subnet's own broadcast if the server has several networks |
 | Seconds to wait, in the same fold | `90` | 10 to 540; empty is the default; past it the request fails with a 503 |
-| Keep a model loaded | empty | after a request to a chat model through Whoopy, e.g. `5m`. Empty: Ollama's own setting. Embedding models always keep Ollama's own setting. A request that sets `keep_alive` itself keeps its own. |
+| Keep a model loaded | empty | after a request to an `ollama/` model through Whoopy, e.g. `5m`. Empty: Ollama's own setting. Embedding models always keep Ollama's own setting. A request that sets `keep_alive` itself keeps its own. |
 
 The page's Wake button sends the wake packet and waits for the AI machine, with
 these settings. They are kept in `/var/lib/whoopy/settings.json`, which
@@ -54,7 +54,7 @@ sudo yunohost app config set whoopy main.access.lan_ranges -v "<ranges>"
 | Ollama server address | Ollama's own address, e.g. `http://192.168.1.10:11434`, or a proxy in front of Ollama with the prefix it puts Ollama under, e.g. `http://192.168.1.10:8080/ollama`. Empty if none: other servers are added on the Providers tab |
 | Admin password | LiteLLM's admin page, user `admin` |
 
-## Ollama server
+## Model servers
 
 | Key | Default | Effect |
 |---|---|---|
@@ -63,7 +63,7 @@ sudo yunohost app config set whoopy main.access.lan_ranges -v "<ranges>"
 | `main.ai_key.ollama_key` | empty | The proxy's key, sent as a Bearer token on every call to the Ollama and llama.cpp addresses. Never shown; leave empty to keep it, type `none` to remove it. Ollama alone needs none. |
 
 Through a proxy, it must pass on Ollama's own `api/chat`, `api/embed`,
-`api/tags`, `api/ps`, `api/show` and `api/version`, and `v1/embeddings`,
+`api/tags`, `api/show` and `api/version`, and `v1/embeddings`,
 and stream answers as they come. Embedding models are called through
 `v1/embeddings`, because LiteLLM sends no key on Ollama's own embedding
 route.

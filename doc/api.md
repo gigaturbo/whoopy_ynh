@@ -15,7 +15,8 @@ The addresses Whoopy answers on, who may reach each, and the model names.
 | `/v1/tool`, `/v1/traces`, `/v1/decisions` | YunoHost admins | the portal, then a token |
 
 Every MCP route, LiteLLM's admin page for MCP (`/ui/mcp/`) included, answers
-403 outside the LAN ranges.
+403 outside the LAN ranges, except `/mcp/<name>` for a server opened
+[from the internet](mcp.md#from-the-internet).
 
 Tokens are made in LiteLLM's admin page (`/ui/`, Virtual Keys). The admin
 login is user `admin` with the password set at install or in the
@@ -25,18 +26,19 @@ login is user `admin` with the password set at install or in the
 
 The chip at the top right says whether the AI machine is awake, starting
 (on, its server not ready yet), waking or asleep; without a saved MAC address,
-reachable or not. Offline means the wake service does not answer. `/` has
+reachable or not. Not set means there is no ready check address and no
+Ollama address. Offline means the wake service does not answer. `/` has
 four tabs and two links out:
 
-- **Status:** the machine's state, the address it is checked at, its last
-  wake, and a Wake button. Without a MAC address, a pointer to the Config tab
+- **Status:** the machine's state, the address it is checked at, whether
+  requests wake it, its last wake, and a Wake button. Without a MAC address, a pointer to the Config tab
   instead of the button.
 - **Providers:** the model servers LiteLLM knows, with a Remove button for
-  the ones added there, and a panel to [add one](#other-model-servers). Both
+  the ones not from the package, and a panel to [add one](#other-model-servers). Both
   need you signed in to LiteLLM's admin page.
 - **MCP Servers:** a table of the [MCP servers](mcp.md#adding-an-mcp-server),
   one row each, with who may reach it and its Token and Remove buttons; beside
-  it, or below on a narrow screen, a panel to add one. Both need you signed in
+  it on a wide screen, or in its Add section on a narrow one, a panel to add one. Both need you signed in
   to LiteLLM's admin page.
 - **Config:** the [wake settings](config.md#the-status-page).
 - **LiteLLM Admin** opens LiteLLM's admin page (`/ui/`) in a new tab, and

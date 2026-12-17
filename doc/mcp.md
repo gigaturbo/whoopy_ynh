@@ -1,6 +1,6 @@
 # MCP servers
 
-MCP lets an AI client use tools: wake the Ollama server, read documents,
+MCP lets an AI client use tools: wake the AI machine, read documents,
 search the web. Whoopy publishes each MCP server at `https://<domain>/mcp/<name>`.
 All of this is optional: the model API works without it.
 
@@ -45,7 +45,7 @@ server's name and a `-` in front of the name the app gives it. The tables
 below use that full name. Each app's own documentation uses the bare name
 (`read_file` there is `docs-read_file` here).
 
-## The Ollama server (`/mcp/whoopy`)
+## The AI machine (`/mcp/whoopy`)
 
 Published by the package. Who may use it (every key, granted keys, or
 nobody) is the config panel's
@@ -53,12 +53,13 @@ nobody) is the config panel's
 the status page. From the internet: its box on the status page, as any other.
 
 The model list comes from the config panel's llama.cpp server address
-(its `/v1/models`); without one, the two tools say none is set. A model
+(its `/v1/models`); without one, `whoopy-models` says none is set and
+`whoopy-status` leaves the models out. A model
 the server leaves out of its list is left out of both.
 
 | Tool | Does |
 |---|---|
-| `whoopy-wake` | wakes the machine and waits for Ollama to answer |
+| `whoopy-wake` | wakes the machine and waits for its ready check address to answer |
 | `whoopy-status` | awake or asleep, the models llama.cpp has in memory, last wake |
 | `whoopy-models` | the models llama.cpp lists |
 | `whoopy-settings` | the wake settings and the servers open from the internet |
@@ -87,7 +88,7 @@ first. Both work from the LAN ranges only.
   removing and re-adding it would lose them.
 
 It is then served at `/mcp/<name>`, its tools named `<server>-<tool>`. A
-server that runs on the Ollama server does not wake it: only `/mcp/whoopy`
+server that runs on the AI machine does not wake it: only `/mcp/whoopy`
 does.
 
 ### From the command line
