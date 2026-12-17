@@ -7,7 +7,7 @@ after install live in two places, split by who may change them.
   a model stays loaded. Anyone in the group allowed to open the page may
   change them, and a change applies to the next request.
 - **The config panel** (webadmin: Applications, Whoopy, Configuration): what
-  guards Whoopy, root-only.
+  guards Whoopy, YunoHost admins only.
 
 ## The status page
 
