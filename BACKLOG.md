@@ -15,13 +15,7 @@ runtime.
 
 ## Bugs
 
-### B-M-20 · LiteLLM logs a semantic_router error every 30 s
-
-`open` `low` `filed 2026-12-17`
-
-`semantic_tool_filter.py` logs "Failed to build router from MCP registry: No module named 'semantic_router'" as an ERROR, with a warning, every 30 s, though Whoopy's config names no semantic filter. It buries real errors in `journalctl -u whoopy`.
-
-**Fix:** find the setting that turns LiteLLM's semantic tool filter off, or install the `semantic-router` extra if it is wanted, and add it to the package.
+None open.
 
 ## Features
 
@@ -68,6 +62,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `B-M-20` fixed 2026-12-17 · LiteLLM's semantic tool filter switched off in its database, where the admin page had saved it on with its defaults (`text-embedding-3-small`) since 2026-11-26; it could never act behind B-M-2's refusal. `PATCH /update/mcp_semantic_filter_settings`, no restart: `mcp_tool_search` unchanged, no `semantic` line in the journal after, where there was one ERROR and one warning every 30 s
 - `B-M-19` fixed 2026-12-17 · `/mcp/<name>` is proxied to LiteLLM's `/<name>/mcp`, since its MCP sub-app gave `GET /mcp/docs` its Swagger page (0.9.0~ynh3, upgraded 2026-12-17): 24,304 such GETs that day from opencode and Claude Code, each 3067 bytes; after, every server's GET opens an event stream (`access` 21 of 21), `docs` lists its 10 tools with or without `?codemode=false`, 401 without a key
 - `F-P-15` done 2026-12-17 · the status page follows pokestyle-ui rule 12 (0.9.0~ynh2, upgraded 2026-12-17): Servers and Add sections under 75em, (?) hints, short labels, the broadcast and the wait folded, a shade on the tab row; on a phone Providers 1389 to 863px and MCP Servers 2180 to 1578px with 3 and 4 servers; 117 mocked checks, `check_page.py` with no layout fault at six sizes, tier 3 `access`, `portal`, `tabs` passed
 - `B-P-21` fixed 2026-12-17 · the linter refused `style = "warning"` on `new_master_key`; the button is `danger`, the panel check passes
