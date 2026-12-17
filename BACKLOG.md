@@ -31,6 +31,14 @@ Claude Code (Buddy on the phone, `claude-code (sdk-cli)`) sends `GET /mcp/docs` 
 
 **Fix:** find the setting that turns LiteLLM's semantic tool filter off, or install the `semantic-router` extra if it is wanted, and add it to the package.
 
+### B-P-21 · the linter refuses the master key button's style
+
+`open` `low` `filed 2026-12-17`
+
+YunoHost's package linter rejects `style = "warning"` on `new_master_key` in `config_panel.toml`: a button's style is one of `info`, `danger` or `success`. Found by the CI run of 2026-12-17; the webadmin may show the button unstyled.
+
+**Fix:** `style = "danger"`, since the button cuts off scripts using the old key.
+
 ## Features
 
 None open.
