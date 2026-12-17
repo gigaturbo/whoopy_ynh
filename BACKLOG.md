@@ -15,14 +15,6 @@ runtime.
 
 ## Bugs
 
-### B-M-19 · an MCP client reconnects to /mcp/<server> every second
-
-`open` `medium` `filed 2026-12-17`
-
-Claude Code (Buddy on the phone, `claude-code (sdk-cli)`) sends `GET /mcp/docs` once a second for as long as a chat is open: 663 requests from one address in an evening. LiteLLM answers the client's listening stream with a 200 of about 3 KB and closes it, so the client opens it again at once. The tools still answer, but the log fills and every proxied server is asked again.
-
-**Fix:** check whether LiteLLM 1.108.24 can hold the GET stream open or answer 405 (which the MCP spec lets a client take as "no stream"), and settle on one in the nginx location or upstream.
-
 ### B-M-20 · LiteLLM logs a semantic_router error every 30 s
 
 `open` `low` `filed 2026-12-17`
@@ -76,6 +68,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 ## Closed
 
+- `B-M-19` fixed 2026-12-17 · `/mcp/<name>` is proxied to LiteLLM's `/<name>/mcp`, since its MCP sub-app gave `GET /mcp/docs` its Swagger page (0.9.0~ynh3, upgraded 2026-12-17): 24,304 such GETs that day from opencode and Claude Code, each 3067 bytes; after, every server's GET opens an event stream (`access` 21 of 21), `docs` lists its 10 tools with or without `?codemode=false`, 401 without a key
 - `F-P-15` done 2026-12-17 · the status page follows pokestyle-ui rule 12 (0.9.0~ynh2, upgraded 2026-12-17): Servers and Add sections under 75em, (?) hints, short labels, the broadcast and the wait folded, a shade on the tab row; on a phone Providers 1389 to 863px and MCP Servers 2180 to 1578px with 3 and 4 servers; 117 mocked checks, `check_page.py` with no layout fault at six sizes, tier 3 `access`, `portal`, `tabs` passed
 - `B-P-21` fixed 2026-12-17 · the linter refused `style = "warning"` on `new_master_key`; the button is `danger`, the panel check passes
 - `T-M-11` done 2026-12-17 · automated as the check `tabs-admin` (tier 3, disruptive), its signed-out half in `tabs`; last by hand 2026-12-13 at `ff122c0`: signed out asks to sign in, `whoopy` from the package, a test server added with 4 tools, removed and gone

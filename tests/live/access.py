@@ -71,6 +71,11 @@ def checks():
     for name in servers:
         yield f"/mcp/{name} 401 without a key, not sent to the portal", \
             http(f"{base}/mcp/{name}", body=rpc("tools/list"), headers=MCP)[0] == 401
+        # B-M-19: a client's listening stream, which got a Swagger page on /mcp/docs.
+        status, headers, _ = http(f"{base}/mcp/{name}", key=key, headers={"Accept": "text/event-stream"},
+                                  timeout=10, read=False)
+        yield f"GET /mcp/{name} opens an event stream", \
+            status == 200 and (headers.get("Content-Type") or "").startswith("text/event-stream")
 
     yield "the daemon's MCP port 401 without its token", \
         http(f"http://127.0.0.1:{setting('port_mcp')}/mcp", body=rpc("tools/list"), headers=MCP)[0] == 401

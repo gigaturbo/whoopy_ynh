@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0~ynh3 (2026-12-17)
+
+- [x] **FIX** an MCP client's listening stream on `/mcp/docs` stays open instead of getting LiteLLM's Swagger page and reconnecting every second (B-M-19)
+
 ## 0.9.0~ynh2 (2026-12-17)
 
 - [x] **FEAT** the status page is shorter on a phone: Servers and Add sections on Providers and MCP Servers, help behind (?) hints, short field labels, the broadcast and the wait folded on Config (F-P-15)
