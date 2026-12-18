@@ -48,20 +48,9 @@ The mechanics now run in CI: `package_check` passed backup, remove and restore o
 
 **Do:** `tests/manual.md`.
 
-### T-P-5 · the status page through the domain
-
-`todo` `playtest`
-
-Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e4d877`.
-
-2026-12-14 on 0.8.0~ynh2 at `7a197b8`, from the phone's Firefox signed in as an admin through the domain, all but the check suggestions passed: the real state and its check address, the Wake press from asleep ("Awake after 9 s."), the LiteLLM Admin and API tabs, a refused Save showing the daemon's reason (a bad broadcast address), a good Save kept with no restart and put back, a typed check address (`/api/ollama/v1/models`) keeping the state right across a reload, then cleared. The suggestions need a `/ui/` sign-in, which Claude cannot type.
-
-2026-12-17 on 0.9.0~ynh1 at `1ae57f5`, from the phone's Firefox through the portal: the real state and its check address, the LiteLLM Admin and API tabs, `/v1/models` 200 with a key and 401 without, a Save the browser lets through but the daemon refuses (broadcast `nope`) showing its reason, raw ("Failed to deserialize the JSON body..."), a good Save kept across a reload with no restart. Not done: the Wake press (the AI machine was awake), the typed `/api/ollama/v1/models` check address (Ollama is off on the AI machine), the suggestions (need a `/ui/` sign-in).
-
-**Do:** `tests/manual.md`.
-
 ## Closed
 
+- `T-P-5` done `playtest` 2026-12-18 at `60332b7` · 0.9.0 through the portal as an admin, at a phone and a desktop width: the Wake press from asleep ("Awake after 9 s."), `/v1/models` 401 without a key and 200 with one, the LiteLLM Admin and API tabs, a broadcast `192.168.1.300` refused with the daemon's raw reason, a good Save kept across a reload with no restart, a typed check address (Speaches' `/v1/models`) followed by the state across a reload, then put back. Signed in to `/ui/`, the Providers list loaded the 7 servers the suggestions are built from; the browser could not show the suggestion list itself. A unicast broadcast address is accepted, by design (any IPv4)
 - `B-M-20` fixed 2026-12-17 · LiteLLM's semantic tool filter switched off in its database, where the admin page had saved it on with its defaults (`text-embedding-3-small`) since 2026-11-26; it could never act behind B-M-2's refusal. `PATCH /update/mcp_semantic_filter_settings`, no restart: `mcp_tool_search` unchanged, no `semantic` line in the journal after, where there was one ERROR and one warning every 30 s
 - `B-M-19` fixed 2026-12-17 · `/mcp/<name>` is proxied to LiteLLM's `/<name>/mcp`, since its MCP sub-app gave `GET /mcp/docs` its Swagger page (0.9.0~ynh3, upgraded 2026-12-17): 24,304 such GETs that day from opencode and Claude Code, each 3067 bytes; after, every server's GET opens an event stream (`access` 21 of 21), `docs` lists its 10 tools with or without `?codemode=false`, 401 without a key
 - `F-P-15` done 2026-12-17 · the status page follows pokestyle-ui rule 12 (0.9.0~ynh2, upgraded 2026-12-17): Servers and Add sections under 75em, (?) hints, short labels, the broadcast and the wait folded, a shade on the tab row; on a phone Providers 1389 to 863px and MCP Servers 2180 to 1578px with 3 and 4 servers; 117 mocked checks, `check_page.py` with no layout fault at six sizes, tier 3 `access`, `portal`, `tabs` passed
@@ -76,7 +65,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 - `B-P-8` closed 2026-12-14 · the hook lists an `openai/` route whose address has a path beyond `/v1` at `<api_base>/models` with its key, cached 60 s (0.8.0~ynh2, upgraded 2026-12-14, tier 3 passed): `llamacpp/*` lists its 7 models where LiteLLM listed Speaches', `froaky-speaches/*` unchanged
 - `F-W-5` done 2026-12-13 · the Ollama address optional at install and in the panel: no Ollama routes when empty, an unset state on the page, the CLI and the MCP tools, a Save with the wake on and nothing to check refused, a wake with nothing to check failing at once; first steps through the Providers tab (0.8.0~ynh1)
 - `F-P-13` done 2026-12-13 · `docs-transcribe` points at `openai/deepdml/faster-whisper-large-v3-turbo-ct2` (PATCH `/model/<id>/update`, same id and address); a French sentence spoken by Speaches through Whoopy came back word for word in 4.6 s, Speaches holding turbo
-- `T-P-6` done `playtest` 2026-12-13 at `ff122c0` · 0.7.0~ynh2 in a browser on the daemon's loopback port with LiteLLM's sign-in: the package's two routes with no Remove, a taken prefix refused, the loopback warning, a server added on the proxy's `/v1` with its key never shown, listed and a chat 200, removed and gone; the first run on 0.7.0~ynh1 found one row per model with a Remove that dropped the whole server
+- `T-P-6` done `playtest` 2026-12-18 at `60332b7` · through the portal with LiteLLM's sign-in: a server added under `tp6` at the AI machine's llama.cpp `/v1`, its 7 models in `/v1/models` as `tp6/<id>` within 10 s, removed: gone from the tab and from `/v1/models`
 - `F-W-4` done 2026-12-13 · a check address in the wake settings (empty: Ollama's `/api/version`), suggested from `/model/info` on the Config tab; asleep, starting and awake on the page, the CLI and the MCP tools; without a MAC, reachable or not and no Wake (0.7.0~ynh1)
 - `F-P-12` done 2026-12-13 · a Providers tab lists, adds and removes `<prefix>/*` servers on `openai/*` with the `/ui/` sign-in; not LAN-only, since `/ui/` already manages models from anywhere (0.7.0~ynh1)
 - `F-D-1` done 2026-12-13 · first steps in `doc/POST_INSTALL.md` and a short manual in `doc/ADMIN.md`, both shown by the webadmin; the README and the doc pages rewritten as a manual, Wake-on-LAN said optional
