@@ -25,6 +25,9 @@ upgrading this app touches a running service and a database, so ask first.
 - `conf/index.html`: the status page at `/`, served by the wake daemon.
 - `conf/logo.png`: the portal tile and LiteLLM's logo. `conf/icons/`: browser
   favicons, served by nginx.
+- `tests/`: `checks.toml` declares every check; `live/` the checks on the
+  installed app; `manual.md` the tier-4 recipes; `tools/` a copy of the
+  shared checks runner, kept equal by the check `tools`.
 - `doc/`: the user documentation, and YunoHost's `DESCRIPTION.md`.
   `CHANGELOG.md`: a section per release.
 
@@ -51,8 +54,7 @@ upgrading this app touches a running service and a database, so ask first.
 - **The binary is downloaded, never compiled on install**, from a release of
   this repository.
 
-The rules behind all of this, and the T check recipes, are in the `whoopy-kb`
-skill.
+The rules behind all of this are in the `whoopy-kb` skill.
 
 ## Commands
 
@@ -63,10 +65,10 @@ repository root:
 
 ```bash
 git config core.hooksPath .githooks          # once per clone
-python3 ~/.claude/skills/testing/tools/checks.py status
-python3 ~/.claude/skills/testing/tools/checks.py run --stale
-python3 ~/.claude/skills/testing/tools/checks.py why <check>
-python3 ~/.claude/skills/testing/tools/checks.py pass <check> "<result line>"
+python3 tests/tools/checks.py status
+python3 tests/tools/checks.py run --stale
+python3 tests/tools/checks.py why <check>
+python3 tests/tools/checks.py pass <check> "<result line>"
 ```
 
 Tier 3 needs passwordless sudo and the YunoHost user `portaltest`, whose
@@ -74,7 +76,8 @@ password is in `/root/.config/portal-test/password`. The disruptive
 `tabs-admin` and `wake` run only with `run <check> --allow-disruptive`, after
 asking; `wake` reads its inputs from `~/.config/whoopy/wake-playtest.env`.
 
-A new binary and the tier-4 recipes: see `whoopy-kb`.
+The tier-4 recipes are in `tests/manual.md`; this server's part of each,
+and how to ship a new binary, in `whoopy-kb`.
 The toolchain is rustup's, pinned by `whoopy/rust-toolchain.toml`.
 
 Set config panel values from the command line one key at a time:

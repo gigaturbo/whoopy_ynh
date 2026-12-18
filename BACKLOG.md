@@ -36,7 +36,7 @@ The install itself now runs in CI (`package_check`, `default` suite): it
 passed 2026-12-17 at `b9498cb`, the page answering and `/v1/models` 401. Left:
 the page's state and a Providers server called, which need that install.
 
-**Do:** the recipe in `whoopy-kb`.
+**Do:** `tests/manual.md`.
 
 ### T-P-3 · backup, removal and restore
 
@@ -46,7 +46,7 @@ Changed under it: the llama.cpp address and the optional Ollama address in `scri
 
 The mechanics now run in CI: `package_check` passed backup, remove and restore on a fresh install 2026-12-17 at `b9498cb`. This test stays for the live app's own settings, keys and MCP servers, to be turned into a tier-3 disruptive check run at night.
 
-**Do:** the recipe in `whoopy-kb`.
+**Do:** `tests/manual.md`.
 
 ### T-P-5 · the status page through the domain
 
@@ -58,7 +58,7 @@ Changed under it: the unset state (0.8.0). Last passed in full 2026-12-05 at `4e
 
 2026-12-17 on 0.9.0~ynh1 at `1ae57f5`, from the phone's Firefox through the portal: the real state and its check address, the LiteLLM Admin and API tabs, `/v1/models` 200 with a key and 401 without, a Save the browser lets through but the daemon refuses (broadcast `nope`) showing its reason, raw ("Failed to deserialize the JSON body..."), a good Save kept across a reload with no restart. Not done: the Wake press (the AI machine was awake), the typed `/api/ollama/v1/models` check address (Ollama is off on the AI machine), the suggestions (need a `/ui/` sign-in).
 
-**Do:** the recipe in `whoopy-kb`.
+**Do:** `tests/manual.md`.
 
 ## Closed
 

@@ -1,7 +1,7 @@
 # The project's checks, run and tracked by
-# ~/.claude/skills/testing/tools/checks.py (see its docstring).
+# tests/tools/checks.py (see its docstring).
 # Tier 1 runs before each commit, tier 2 before each push, tier 3 after each
-# install or upgrade on the server, tier 4 by hand from the recipe in whoopy-kb.
+# install or upgrade on the server, tier 4 by hand from tests/manual.md.
 # A check is due when a file it covers changes, comments aside.
 
 # Tier 1: no build, no network, no install.
@@ -29,12 +29,12 @@ covers = ["conf/*.service"]
 [check.trace]
 tier = 1
 # Every secret setting, and the variables and _env copies that hold one.
-run = '''python3 -I ~/.claude/skills/testing/tools/trace.py '--key=(master_key|salt_key|mcp_token|ui_password|ollama_key)\b|\$\{?(master_key|salt_key|mcp_token|ui_password|ollama_key)(_env)?\b|\b(master_key|salt_key|mcp_token|ui_password|ollama_key)(_env)?=' '''
+run = '''python3 -I tests/tools/trace.py '--key=(master_key|salt_key|mcp_token|ui_password|ollama_key)\b|\$\{?(master_key|salt_key|mcp_token|ui_password|ollama_key)(_env)?\b|\b(master_key|salt_key|mcp_token|ui_password|ollama_key)(_env)?=' '''
 covers = ["scripts/*"]
 
 [check.panel]
 tier = 1
-run = "python3 -I ~/.claude/skills/testing/tools/panel.py"
+run = "python3 -I tests/tools/panel.py"
 covers = ["config_panel.toml"]
 
 [check.config]
@@ -42,12 +42,18 @@ tier = 1
 run = "python3 -I tests/check_config.py"
 covers = ["conf/config.yaml", "tests/check_config.py"]
 
+[check.tools]
+tier = 1
+# tests/tools is a copy of the testing skill's tools: change them there, then copy.
+run = '''s=~/.claude/skills/testing/tools; [ -d "$s" ] || { echo "no testing skill here: nothing to compare"; exit 0; }; for f in "$s"/*.py; do cmp -s "$f" "tests/tools/${f##*/}" || { echo "tests/tools/${f##*/} differs from the testing skill"; exit 1; }; done; echo "tests/tools equals the testing skill"'''
+covers = ["tests/tools/*.py", "installed:~/.claude/skills/testing/tools/*.py"]
+
 [check.record]
 tier = 1
 # The manifest's version, the newest CHANGELOG section and README's Latest
 # release agree; the links in README, CLAUDE.md and doc/ and the paths in
 # CLAUDE.md's Layout exist.
-run = "python3 -I ~/.claude/skills/testing/tools/record.py"
+run = "python3 -I tests/tools/record.py"
 covers = ["manifest.toml", "CHANGELOG.md", "README.md", "CLAUDE.md", "doc/**"]
 releases = true
 
@@ -129,7 +135,7 @@ covers = ["installed:/var/www/whoopy/bin/whoopy", "installed:/etc/systemd/system
           "whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
           "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env"]
 
-# Tier 4: by hand, from the recipe of the same id in whoopy-kb.
+# Tier 4: by hand, from the section of the same name in tests/manual.md.
 # Record a pass with: checks.py pass <name> "<result line>"
 
 [check.page]
