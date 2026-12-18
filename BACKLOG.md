@@ -38,18 +38,9 @@ the page's state and a Providers server called, which need that install.
 
 **Do:** `tests/manual.md`.
 
-### T-P-3 · backup, removal and restore
-
-`todo` `playtest`
-
-Changed under it: the llama.cpp address and the optional Ollama address in `scripts/_common.sh` and the install questions (`b249d2c`, `01509e8`). Last passed 2026-12-04 at `0f0e4b3`: 0.6.0~ynh3: backup, remove, restore, 111 s down; 46 of 47 fingerprints identical (the 37 settings, `whoopy.env`, `wake.env`, `settings.json`, the 5 MCP servers with their ids, the 7 virtual keys, the models), `_permissions` differing only in the order of two URL lists; both services up, `access` and `portal` passed. The remove's apt cleanup also took the unused 6.12.109 kernel
-
-The mechanics now run in CI: `package_check` passed backup, remove and restore on a fresh install 2026-12-17 at `b9498cb`. This test stays for the live app's own settings, keys and MCP servers, to be turned into a tier-3 disruptive check run at night.
-
-**Do:** `tests/manual.md`.
-
 ## Closed
 
+- `T-P-3` done `playtest` 2026-12-18 at `b5a76a7` · on 0.9.0~ynh3, nothing to autoremove: backup (140 MB), remove, restore; the master key, the MCP token and settings.json fingerprints identical, the same 7 virtual keys, the 6 MCP servers and 16 models; whoopy and whoopy-wake active, /v1/models 200 through the domain, /mcp/whoopy answering tools/list, the docs tools answering through it
 - `T-P-5` done `playtest` 2026-12-18 at `60332b7` · 0.9.0 through the portal as an admin, at a phone and a desktop width: the Wake press from asleep ("Awake after 9 s."), `/v1/models` 401 without a key and 200 with one, the LiteLLM Admin and API tabs, a broadcast `192.168.1.300` refused with the daemon's raw reason, a good Save kept across a reload with no restart, a typed check address (Speaches' `/v1/models`) followed by the state across a reload, then put back. Signed in to `/ui/`, the Providers list loaded the 7 servers the suggestions are built from; the browser could not show the suggestion list itself. A unicast broadcast address is accepted, by design (any IPv4)
 - `B-M-20` fixed 2026-12-17 · LiteLLM's semantic tool filter switched off in its database, where the admin page had saved it on with its defaults (`text-embedding-3-small`) since 2026-11-26; it could never act behind B-M-2's refusal. `PATCH /update/mcp_semantic_filter_settings`, no restart: `mcp_tool_search` unchanged, no `semantic` line in the journal after, where there was one ERROR and one warning every 30 s
 - `B-M-19` fixed 2026-12-17 · `/mcp/<name>` is proxied to LiteLLM's `/<name>/mcp`, since its MCP sub-app gave `GET /mcp/docs` its Swagger page (0.9.0~ynh3, upgraded 2026-12-17): 24,304 such GETs that day from opencode and Claude Code, each 3067 bytes; after, every server's GET opens an event stream (`access` 21 of 21), `docs` lists its 10 tools with or without `?codemode=false`, 401 without a key
