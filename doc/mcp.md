@@ -106,7 +106,10 @@ unset t
 ```
 
 `read -rs` takes the token without showing it or writing it to a file; the
-command refuses a token typed straight at it.
+command refuses a token typed straight at it. It also refuses a token
+holding a space, a line break or an accented letter, before sending
+anything: pipe the token alone, not the whole output of the tool that
+printed it. The status page's token fields refuse the same.
 
 `add` uses the status page's settings: Streamable HTTP, a Bearer token if
 one is given, every key unless `--granted`. `update` changes only what it is

@@ -275,7 +275,8 @@ details.more>.row{margin-top:var(--s-3)}
       <label class="row"><span>Address</span>
         <input type="url" name="url" required placeholder="http://127.0.0.1:8770/mcp"></label>
       <label class="row"><span>Bearer token</span>
-        <input type="password" name="token" autocomplete="off" placeholder="Empty if it asks for none"></label>
+        <input type="password" name="token" autocomplete="off" placeholder="Empty if it asks for none"
+               pattern="[!-~]+" title="The token alone: no space, line break or accented letter"></label>
       <label class="check"><input type="checkbox" name="all" checked> Every key may use it</label>
       <button type="submit" class="main">Add</button>
     </form>
@@ -578,7 +579,8 @@ async function listMcp() {
     td.colSpan = 4;
     const form = document.createElement("form");
     form.innerHTML = `<label class="row"><span></span>
-      <input type="password" name="token" required autocomplete="off"></label>
+      <input type="password" name="token" required autocomplete="off" pattern="[!-~]+"
+        title="The token alone: no space, line break or accented letter"></label>
       <div class="actions"><button type="submit" class="main">Save</button>
       <button type="button" name="cancel">Cancel</button></div>`;
     form.querySelector("span").textContent = `New Bearer token for /mcp/${path}`;

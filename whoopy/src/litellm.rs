@@ -220,9 +220,22 @@ fn read_token() -> Result<String, String> {
     std::io::stdin()
         .read_to_string(&mut token)
         .map_err(|e| format!("reading the token from stdin: {e}"))?;
-    let token = token.trim_end_matches(['\r', '\n']);
+    token_from(&token)
+}
+
+/// The token alone, visible ASCII only: LiteLLM logs a header value it
+/// refuses, token included (B-M-22). The error never echoes the value.
+fn token_from(raw: &str) -> Result<String, String> {
+    let token = raw.trim_end_matches(['\r', '\n']);
     if token.is_empty() {
         return Err("the token read from stdin is empty".into());
+    }
+    if !token.bytes().all(|b| b.is_ascii_graphic()) {
+        return Err(
+            "the token holds a space, a line break or another character \
+             an HTTP header cannot carry: pipe the token alone"
+                .into(),
+        );
     }
     Ok(token.to_string())
 }
@@ -281,6 +294,16 @@ mod tests {
         let v = json!({"detail": [{"msg": "field required", "input": {"credentials": "s3cret"}}]});
         assert_eq!(reason(&v), "field required");
         assert_eq!(reason(&Value::Null), "no reason given");
+    }
+
+    #[test]
+    fn tokens() {
+        assert_eq!(token_from("abc\n").as_deref(), Ok("abc"));
+        assert_eq!(token_from("abc\r\n").as_deref(), Ok("abc"));
+        for bad in ["", "\n", "Address: x\nToken: y", "a b", "a\tb", "a\0b", "é"] {
+            let err = token_from(bad).unwrap_err();
+            assert!(bad.trim().is_empty() || !err.contains(bad), "{bad:?}");
+        }
     }
 
     #[test]
