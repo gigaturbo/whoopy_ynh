@@ -61,7 +61,7 @@ curl https://<domain>/v1/chat/completions \
 
 ## Latest release
 
-**0.9.0** (2026-12-16). See the [changelog](CHANGELOG.md) for what changed.
+**0.9.1** (2026-12-22). See the [changelog](CHANGELOG.md) for what changed.
 
 ## License
 

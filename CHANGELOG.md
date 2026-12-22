@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1~ynh1 (2026-12-22)
+
+- [x] **FIX** an MCP server token holding a space, a line break or an accented letter is refused before it is sent, by `whoopy mcp` and the status page, so LiteLLM no longer writes it to its log (B-M-22)
+
 ## 0.9.0~ynh3 (2026-12-17)
 
 - [x] **FIX** an MCP client's listening stream on `/mcp/docs` stays open instead of getting LiteLLM's Swagger page and reconnecting every second (B-M-19)
