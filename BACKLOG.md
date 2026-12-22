@@ -15,7 +15,16 @@ runtime.
 
 ## Bugs
 
-None open.
+### B-M-22 · a token with a line break reaches LiteLLM, which logs it
+
+`open` `high` `filed 2026-12-22`
+
+`whoopy mcp update web --token-stdin` stored the whole output of
+`cheruby-search-mcp token` (an `Address:` line, then `Token:`), since
+`read_token` only trims the trailing line breaks. LiteLLM then refused the
+header as illegal and wrote its full value, the token included, into
+Whoopy's journal. The token was rotated at once. `read_token` should refuse a
+value holding any whitespace or control character, before anything is sent.
 
 ## Features
 
