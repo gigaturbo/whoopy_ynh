@@ -15,16 +15,7 @@ runtime.
 
 ## Bugs
 
-### B-M-22 · a token with a line break reaches LiteLLM, which logs it
-
-`open` `high` `filed 2026-12-22`
-
-`whoopy mcp update web --token-stdin` stored the whole output of
-`cheruby-search-mcp token` (an `Address:` line, then `Token:`), since
-`read_token` only trims the trailing line breaks. LiteLLM then refused the
-header as illegal and wrote its full value, the token included, into
-Whoopy's journal. The token was rotated at once. `read_token` should refuse a
-value holding any whitespace or control character, before anything is sent.
+None open.
 
 ## Features
 
@@ -49,6 +40,7 @@ the page's state and a Providers server called, which need that install.
 
 ## Closed
 
+- `B-M-22` fixed 2026-12-22 · `whoopy mcp --token-stdin` and the status page's two token fields refuse a token that is not visible ASCII before sending it (0.9.1~ynh1, released as `whoopy-0.9.1`, upgraded 2026-12-22): live, the `Address:`/`Token:` output and `a b` both refused with exit 1, no `PUT` in Whoopy's journal, only the server list's `GET`; in Chromium the add field refuses a space, a tab and `é` and still takes an empty value; `access`, `portal`, `tabs` passed after the upgrade
 - `T-P-3` done `playtest` 2026-12-18 at `b5a76a7` · on 0.9.0~ynh3, nothing to autoremove: backup (140 MB), remove, restore; the master key, the MCP token and settings.json fingerprints identical, the same 7 virtual keys, the 6 MCP servers and 16 models; whoopy and whoopy-wake active, /v1/models 200 through the domain, /mcp/whoopy answering tools/list, the docs tools answering through it
 - `T-P-5` done `playtest` 2026-12-18 at `60332b7` · 0.9.0 through the portal as an admin, at a phone and a desktop width: the Wake press from asleep ("Awake after 9 s."), `/v1/models` 401 without a key and 200 with one, the LiteLLM Admin and API tabs, a broadcast `192.168.1.300` refused with the daemon's raw reason, a good Save kept across a reload with no restart, a typed check address (Speaches' `/v1/models`) followed by the state across a reload, then put back. Signed in to `/ui/`, the Providers list loaded the 7 servers the suggestions are built from; the browser could not show the suggestion list itself. A unicast broadcast address is accepted, by design (any IPv4)
 - `B-M-20` fixed 2026-12-17 · LiteLLM's semantic tool filter switched off in its database, where the admin page had saved it on with its defaults (`text-embedding-3-small`) since 2026-11-26; it could never act behind B-M-2's refusal. `PATCH /update/mcp_semantic_filter_settings`, no restart: `mcp_tool_search` unchanged, no `semantic` line in the journal after, where there was one ERROR and one warning every 30 s
