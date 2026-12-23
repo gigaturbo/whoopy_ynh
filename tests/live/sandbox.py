@@ -47,7 +47,7 @@ def in_unit(rules, host, port):
     for line in rules:
         key, words = line.split("=", 1)
         props += ["-p", key + "=" + " ".join(SYMBOLIC.get(w, w) for w in words.split())]
-    return sudo("systemd-run", "--wait", "--pipe", "--quiet", "-p", f"User={APP}", *props,
+    return sudo("systemd-run", "--wait", "--collect", "--pipe", "--quiet", "-p", f"User={APP}", *props,
                 "python3", "-I", "-c", CONNECT, host, str(port)).returncode == 0
 
 
