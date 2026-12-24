@@ -15,7 +15,20 @@ runtime.
 
 ## Bugs
 
-None open.
+### B-P-25 · stale wording in the panel and the service names
+
+`open` `low` `filed 2026-12-24`
+
+Texts shipped in the package still describe an older Whoopy. They go out with
+the next release: no release of their own.
+
+- `config_panel.toml`, `whoopy_mcp` help: "wake the Ollama server and show its
+  state and models". The tools wake the AI machine and list llama.cpp's models.
+- `config_panel.toml`, `llamacpp_url` help: "the status page's MCP tools".
+  They are those of `/mcp/whoopy`.
+- "Ollama server" for the AI machine in `conf/config.yaml` (the description MCP
+  clients see), `scripts/_common.sh`, `conf/systemd.service` and
+  `conf/wake.service`.
 
 ## Features
 
