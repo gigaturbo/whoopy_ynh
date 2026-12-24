@@ -196,7 +196,7 @@ whoopy_configure() {
     whoopy_firewall
 
     yunohost service add "$app" --description="Whoopy, the AI gateway (LiteLLM)"
-    yunohost service add "$app-wake" --description="Whoopy, wakes the Ollama server"
+    yunohost service add "$app-wake" --description="Whoopy, wakes the AI machine"
 }
 
 # The nginx `allow` lines for the MCP routes, from a space-separated list of

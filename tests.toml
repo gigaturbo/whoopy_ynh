@@ -15,9 +15,9 @@ test_format = 1.0
     # The last release, installed with an Ollama address nothing answers
     # (TEST-NET-1), then upgraded. These args replace the suite's, and a
     # question with no default must be answered here.
-    test_upgrade_from.130dfecf4ad7bdf991d6a75955529de8dc9926f1.name = "Upgrade from 0.9.1~ynh1"
-    test_upgrade_from.130dfecf4ad7bdf991d6a75955529de8dc9926f1.args.ollama_url = "http://192.0.2.10:11434"
-    test_upgrade_from.130dfecf4ad7bdf991d6a75955529de8dc9926f1.args.ui_password = "SomeSuperStrongPassword1234"
+    test_upgrade_from.e5159763d3eb52b65cfad06ad5eab9706974a9a9.name = "Upgrade from 0.9.1~ynh2"
+    test_upgrade_from.e5159763d3eb52b65cfad06ad5eab9706974a9a9.args.ollama_url = "http://192.0.2.10:11434"
+    test_upgrade_from.e5159763d3eb52b65cfad06ad5eab9706974a9a9.args.ui_password = "SomeSuperStrongPassword1234"
 
     # package_check opens the status page to visitors. The model API asks
     # for a key, so LiteLLM answering 401 shows it is up.

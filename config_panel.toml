@@ -19,7 +19,7 @@ name = "Whoopy"
         ask = "llama.cpp server address"
         type = "string"
         optional = true
-        help = "llama.cpp's own address (http://192.168.1.10:8080), or a proxy in front of it with its prefix (http://192.168.1.10:8970/api/llamacpp). No trailing slash. Its /v1/models gives the model list and the models in memory on the status page's MCP tools; the models themselves are added in the Providers tab. Empty: no list."
+        help = "llama.cpp's own address (http://192.168.1.10:8080), or a proxy in front of it with its prefix (http://192.168.1.10:8970/api/llamacpp). No trailing slash. Its /v1/models gives the model list and the models in memory to the MCP tools at /mcp/whoopy; the models themselves are added in the Providers tab. Empty: no list."
         pattern.regexp = '^https?://[A-Za-z0-9.:\[\]-]+(/[A-Za-z0-9._~%/-]*[A-Za-z0-9._~%-])?$'
         pattern.error = "an address with no trailing slash, e.g. http://192.168.1.10:8080 or http://192.168.1.10:8970/api/llamacpp"
         bind = "settings"
@@ -64,7 +64,7 @@ name = "Whoopy"
         choices.all = "Every key"
         choices.granted = "Only keys granted it (LiteLLM's admin page, Virtual Keys)"
         choices.off = "Nobody: the server is not published"
-        help = "Its tools wake the Ollama server and show its state and models. Whether it answers from the internet is set on the status page, MCP Servers tab, like any other server."
+        help = "Its tools wake the AI machine and show its state, llama.cpp's models and the wake settings. Whether it answers from the internet is set on the status page, MCP Servers tab, like any other server."
         bind = "settings"
 
         [main.access.ui_password]

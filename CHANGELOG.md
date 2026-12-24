@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1~ynh3 (2026-12-24)
+
+- [x] **FIX** the config panel, the MCP server's description and the service names speak of the AI machine and of llama.cpp's models, no longer of the Ollama server (B-P-25)
+
 ## 0.9.1~ynh2 (2026-12-24)
 
 - [x] **FIX** LiteLLM moves to 1.108.33, which closes published flaws: a client key could read the master key or become admin, and requests went through the flawed `orjson` before their key was checked (B-P-23)

@@ -61,8 +61,8 @@ curl https://<domain>/v1/chat/completions \
 
 ## Latest release
 
-**0.9.1** (2026-12-22), packaged as `0.9.1~ynh2` (2026-12-24) with a LiteLLM
-security fix. See the [changelog](CHANGELOG.md) for what changed.
+**0.9.1** (2026-12-22), packaged as `0.9.1~ynh3` (2026-12-24). See the
+[changelog](CHANGELOG.md) for what changed.
 
 ## License
 
