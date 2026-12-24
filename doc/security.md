@@ -22,7 +22,7 @@ token.
 - **No internet by default**: LiteLLM reaches local networks only until the
   panel's outbound setting says otherwise.
 - **Nothing is fetched at runtime**: price list, blog feed and similar
-  downloads are off. Prisma's engines are built at install.
+  downloads are off. Prisma's engines are downloaded at install.
 - **The wake service is separate and smaller**: written in Rust, it reads only
   the wake settings, its own token and the proxy key, never LiteLLM's other secrets, and never
   reaches the internet. Its binary is downloaded from this repository's

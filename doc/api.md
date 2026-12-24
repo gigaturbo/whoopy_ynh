@@ -71,9 +71,10 @@ curl https://<domain>/v1/chat/completions \
   -d '{"model": "ollama/<name>", "messages": [{"role": "user", "content": "Hello"}]}'
 ```
 
-A request for a sleeping Ollama server waits while it wakes, up to the
-timeout set on the [status page](config.md#the-status-page); past it, the
-answer is a 503. With waking off, the request goes straight to the server.
+With waking on, a request for a model on the sleeping AI machine waits while
+it wakes, up to the timeout set on the
+[status page](config.md#the-status-page); past it, the answer is a 503. With
+waking off, the request goes straight to the server.
 
 ## Other model servers
 

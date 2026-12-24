@@ -60,7 +60,7 @@ the server leaves out of its list is left out of both.
 | Tool | Does |
 |---|---|
 | `whoopy-wake` | wakes the machine and waits for its ready check address to answer |
-| `whoopy-status` | awake or asleep, the models llama.cpp has in memory, last wake |
+| `whoopy-status` | awake, waking, starting, asleep or not set, the models llama.cpp has in memory, last wake |
 | `whoopy-models` | the models llama.cpp lists |
 | `whoopy-settings` | the wake settings and the servers open from the internet |
 
@@ -75,6 +75,8 @@ admin page (`/ui/`, MCP Servers) for the finer settings, never in the
 package. The status page acts with your admin page session: sign in to `/ui/`
 first. Both work from the LAN ranges only.
 
+- **Name:** lower-case letters, digits and `_`, up to 32. Avoid `sse`, `proxy`
+  and `enabled`: those cannot be opened to the internet.
 - **Address:** its Streamable HTTP URL, e.g. `http://127.0.0.1:<port>/mcp`.
   A port on this machine must first be added to the config panel's
   loopback ports, or LiteLLM cannot reach it. The same goes for a model
@@ -119,8 +121,15 @@ the loopback ports. The package's own server cannot be changed there.
 
 ### With the API
 
-LiteLLM's own `/v1/mcp/server` route does the same, as an admin with the
-master key, from the LAN ranges. See LiteLLM's API reference at `/docs`.
+LiteLLM's own `/v1/mcp/server` route does the same with the
+[master key](ADMIN.md#the-master-key). Call it from the server itself, on
+LiteLLM's port (`sudo yunohost app setting whoopy port`): through the domain,
+the YunoHost portal asks for an admin's login first. See LiteLLM's API
+reference at `/docs`.
+
+```bash
+curl http://127.0.0.1:<port>/v1/mcp/server -H "Authorization: Bearer <master key>"
+```
 
 Database servers travel in Whoopy's backup with the rest of the database.
 
