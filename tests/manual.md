@@ -103,26 +103,6 @@ mechanics run in CI (`package-check`).
 **Pass:** both services up, every fingerprint identical, `/v1/models` and
 `/mcp/whoopy` answering.
 
-## mcp-open (T-M-10) · the open MCP servers from outside the LAN
-
-What it proves: from outside `lan_ranges`, only the MCP servers opened on
-the page answer, each with a key.
-
-From a machine outside the LAN (another site, or a phone on mobile data),
-through the domain, with at least one server opened on the page:
-
-1. An open server's `/mcp/<name>`: 401 without a key, its tools listed with
-   one.
-2. `/mcp/whoopy`: 403 even with the master key until its box is ticked; 401
-   without a key once ticked; 403 again once unticked.
-3. 403 for `/mcp`, `/mcp/sse`, `/mcp/proxy`, `/mcp/enabled`,
-   `/mcp/<a>,<b>`, `/mcp/<a>%2C<b>`, `/mcp/<a>/x`, `/mcp/<a>%2F..%2F<b>`,
-   `/<a>/mcp`, `/mcp-rest`, `/v1/mcp/server`, `/ui/mcp/`, `/public/mcp_hub`.
-4. `/v1/models`: 200 with a key.
-
-**Pass:** every answer as listed. Send the key from a file or stdin
-(`curl -H @-`), not as an argument.
-
 ## docs · the docs say what the package does
 
 What it proves: `README.md` and `doc/` still match what changed in the

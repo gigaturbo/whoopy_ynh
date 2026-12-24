@@ -135,6 +135,26 @@ covers = ["installed:/var/www/whoopy/bin/whoopy", "installed:/etc/systemd/system
           "whoopy/src/wake.rs", "whoopy/src/ollama.rs", "whoopy/src/serve.rs", "whoopy/src/settings.rs",
           "conf/whoopy_wake.py", "conf/wake.service", "conf/wake.env"]
 
+# The MCP servers from outside the LAN, through a machine named in
+# ~/.config/whoopy/outside.env: see the script.
+[check.mcp-open]
+tier = 3
+id = "T-M-10"
+run = "python3 -I tests/live/outside.py"
+# conf.json holds every app's permissions: any permission change makes it due.
+covers = ["installed:/etc/nginx/conf.d/*.d/whoopy.conf", "installed:/etc/ssowat/conf.json",
+          "installed:/var/www/whoopy/bin/whoopy",
+          "installed:/var/www/whoopy/venv/lib/python3*/site-packages/litellm-*.dist-info/METADATA",
+          "conf/nginx.conf", "whoopy/src/serve.rs", "whoopy/src/settings.rs", "tests/live/_live.py"]
+
+# Opens /mcp/whoopy to the internet for a few seconds, a key still required.
+[check.mcp-open-tick]
+tier = 3
+disruptive = true
+run = "python3 -I tests/live/outside.py --tick"
+covers = ["installed:/etc/nginx/conf.d/*.d/whoopy.conf", "installed:/var/www/whoopy/bin/whoopy",
+          "conf/nginx.conf", "whoopy/src/serve.rs", "whoopy/src/settings.rs", "tests/live/_live.py"]
+
 # Tier 4: by hand, from the section of the same name in tests/manual.md.
 # Record a pass with: checks.py pass <name> "<result line>"
 
@@ -168,11 +188,6 @@ tier = 4
 id = "T-P-3"
 disruptive = true
 covers = ["scripts/backup", "scripts/restore", "scripts/_common.sh", "manifest.toml"]
-
-[check.mcp-open]
-tier = 4
-id = "T-M-10"
-covers = ["conf/nginx.conf", "whoopy/src/serve.rs", "whoopy/src/settings.rs", "manifest.toml"]
 
 [check.docs]
 tier = 4

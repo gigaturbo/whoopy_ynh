@@ -72,9 +72,11 @@ python3 tests/tools/checks.py pass <check> "<result line>"
 ```
 
 Tier 3 needs passwordless sudo and the YunoHost user `portaltest`, whose
-password is in `/root/.config/portal-test/password`. The disruptive
-`tabs-admin` and `wake` run only with `run <check> --allow-disruptive`, after
-asking; `wake` reads its inputs from `~/.config/whoopy/wake-playtest.env`.
+password is in `/root/.config/portal-test/password`. `mcp-open` calls from
+outside the LAN, through the machine named in `~/.config/whoopy/outside.env`.
+The disruptive `tabs-admin`, `mcp-open-tick` and `wake` run only with
+`run <check> --allow-disruptive`, after asking; `wake` reads its inputs from
+`~/.config/whoopy/wake-playtest.env`.
 
 The tier-4 recipes are in `tests/manual.md`; this server's part of each,
 and how to ship a new binary, in `whoopy-kb`.
