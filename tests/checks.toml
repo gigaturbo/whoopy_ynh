@@ -44,9 +44,9 @@ covers = ["conf/config.yaml", "tests/check_config.py"]
 
 [check.tools]
 tier = 1
-# tests/tools is a copy of the testing skill's tools: change them there, then copy.
-run = '''s=~/.claude/skills/testing/tools; [ -d "$s" ] || { echo "no testing skill here: nothing to compare"; exit 0; }; for f in "$s"/*.py; do cmp -s "$f" "tests/tools/${f##*/}" || { echo "tests/tools/${f##*/} differs from the testing skill"; exit 1; }; done; echo "tests/tools equals the testing skill"'''
-covers = ["tests/tools/*.py", "installed:~/.claude/skills/testing/tools/*.py"]
+# tests/tools is a copy of the app-testing skill's tools: change them there, then copy.
+run = '''s=~/.claude/skills/app-testing/tools; [ -d "$s" ] || { echo "no app-testing skill here: nothing to compare"; exit 0; }; for f in "$s"/*.py; do cmp -s "$f" "tests/tools/${f##*/}" || { echo "tests/tools/${f##*/} differs from the app-testing skill"; exit 1; }; done; echo "tests/tools equals the app-testing skill"'''
+covers = ["tests/tools/*.py", "installed:~/.claude/skills/app-testing/tools/*.py"]
 
 [check.record]
 tier = 1
@@ -193,7 +193,7 @@ covers = ["scripts/backup", "scripts/restore", "scripts/_common.sh", "manifest.t
 tier = 4
 # Re-read doc/ and README against what changed in these: the install
 # questions, the panel, the routes, the page, the commands and tools.
-# Recipe: the docs check in the testing skill's yunohost-package.md.
+# Recipe: the docs check in the app-testing skill's yunohost-package.md.
 covers = ["manifest.toml", "config_panel.toml", "scripts/config",
           "conf/nginx.conf", "conf/index.html", "whoopy/src/mcp.rs",
           "whoopy/src/serve.rs"]
