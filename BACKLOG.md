@@ -15,20 +15,7 @@ runtime.
 
 ## Bugs
 
-### B-P-25 · stale wording in the panel and the service names
-
-`open` `low` `filed 2026-12-24`
-
-Texts shipped in the package still describe an older Whoopy. They go out with
-the next release: no release of their own.
-
-- `config_panel.toml`, `whoopy_mcp` help: "wake the Ollama server and show its
-  state and models". The tools wake the AI machine and list llama.cpp's models.
-- `config_panel.toml`, `llamacpp_url` help: "the status page's MCP tools".
-  They are those of `/mcp/whoopy`.
-- "Ollama server" for the AI machine in `conf/config.yaml` (the description MCP
-  clients see), `scripts/_common.sh`, `conf/systemd.service` and
-  `conf/wake.service`.
+None open.
 
 ## Features
 
@@ -53,6 +40,7 @@ the page's state and a Providers server called, which need that install.
 
 ## Closed
 
+- `B-P-25` fixed 2026-12-24 · the panel's two help texts, the MCP server's description and the service names speak of the AI machine and llama.cpp's models (0.9.1~ynh3, tagged `whoopy-0.9.1-ynh3`, upgraded 2026-12-24): package_check green at `b157a1e`; `access`, `mcp-open`, `portal`, `sandbox`, `secrets-logs` and `tabs-admin` passed after the upgrade, the new texts read on the live app. `wake` left due: only a `Description=` line of the units changed
 - `T-M-10` done 2026-12-24 · automated as the check `mcp-open` (tier 3), its ticking of `/mcp/whoopy` as `mcp-open-tick` (disruptive); last by hand 2026-12-18 at `881077c` · 0.9.0 from the off-site backup server, `web` and `docs` open: 401 without a key, 3 and 10 tools with one; `/mcp/whoopy` 403 with the master key, 401 without a key once ticked, 403 again once unticked; 13 other `/mcp` forms 403; `/v1/models` 200
 - `B-P-24` fixed 2026-12-24 · the check `advisories` also reads the advisories LiteLLM publishes on GitHub, all 60 of them, and fails when either source has one for a locked package. It compares the fixed versions as well as the ranges, some of which match versions already fixed. The lock on 1.108.33 passes with GHSA-w5h5-479w-p5hx accepted (JWT or SSO only); the same lock on 1.108.32 fails on 4 that OSV does not have, on 1.108.24 on 28, on 1.108.34 on none; a refused query is an error, not a pass
 - `B-P-23` fixed 2026-12-24 · LiteLLM 1.108.24 to 1.108.33 (0.9.1~ynh2, upgraded 2026-12-24): any key could read the master key or become admin, and `orjson` read requests before the key check. A narrow re-lock over the existing file: `orjson` out, `meteorjson` in, `filelock` 4.6.1, nothing in OSV for the 120 packages. package_check 5 of 5, both database migrations applied, `access`, `mcp-gate`, `portal`, `sandbox`, `tabs`, `secrets-logs`, `tabs-admin` and `wake` passed after the upgrade; an embedding, a streamed chat and the full model list answered. GHSA-w5h5-479w-p5hx stays open until 1.108.34, which breaks guardrails: it needs JWT or SSO, not set up here. T-P-6 not driven again
