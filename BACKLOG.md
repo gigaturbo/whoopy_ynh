@@ -15,16 +15,7 @@ runtime.
 
 ## Bugs
 
-### B-P-24 · the advisory check misses LiteLLM's own advisories
-
-`open` `medium` `filed 2026-12-24`
-
-The check `advisories` asks OSV only. On 2026-12-24 OSV had none of the six
-serious advisories LiteLLM published on GitHub on 12-18 and 12-23, so a lock
-on 1.108.32 would have passed with B-P-23's worst flaws open.
-
-**Fix:** the script also reads the GitHub advisories of `BerriAI/litellm` and
-compares their version ranges with the pin.
+None open.
 
 ## Features
 
@@ -49,6 +40,7 @@ the page's state and a Providers server called, which need that install.
 
 ## Closed
 
+- `B-P-24` fixed 2026-12-24 · the check `advisories` also reads the advisories LiteLLM publishes on GitHub, all 60 of them, and fails when either source has one for a locked package. It compares the fixed versions as well as the ranges, some of which match versions already fixed. The lock on 1.108.33 passes with GHSA-w5h5-479w-p5hx accepted (JWT or SSO only); the same lock on 1.108.32 fails on 4 that OSV does not have, on 1.108.24 on 28, on 1.108.34 on none; a refused query is an error, not a pass
 - `B-P-23` fixed 2026-12-24 · LiteLLM 1.108.24 to 1.108.33 (0.9.1~ynh2, upgraded 2026-12-24): any key could read the master key or become admin, and `orjson` read requests before the key check. A narrow re-lock over the existing file: `orjson` out, `meteorjson` in, `filelock` 4.6.1, nothing in OSV for the 120 packages. package_check 5 of 5, both database migrations applied, `access`, `mcp-gate`, `portal`, `sandbox`, `tabs`, `secrets-logs`, `tabs-admin` and `wake` passed after the upgrade; an embedding, a streamed chat and the full model list answered. GHSA-w5h5-479w-p5hx stays open until 1.108.34, which breaks guardrails: it needs JWT or SSO, not set up here. T-P-6 not driven again
 - `B-M-22` fixed 2026-12-22 · `whoopy mcp --token-stdin` and the status page's two token fields refuse a token that is not visible ASCII before sending it (0.9.1~ynh1, released as `whoopy-0.9.1`, upgraded 2026-12-22): live, the `Address:`/`Token:` output and `a b` both refused with exit 1, no `PUT` in Whoopy's journal, only the server list's `GET`; in Chromium the add field refuses a space, a tab and `é` and still takes an empty value; `access`, `portal`, `tabs` passed after the upgrade
 - `T-P-3` done `playtest` 2026-12-18 at `b5a76a7` · on 0.9.0~ynh3, nothing to autoremove: backup (140 MB), remove, restore; the master key, the MCP token and settings.json fingerprints identical, the same 7 virtual keys, the 6 MCP servers and 16 models; whoopy and whoopy-wake active, /v1/models 200 through the domain, /mcp/whoopy answering tools/list, the docs tools answering through it
