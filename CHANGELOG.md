@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.1~ynh2 (2026-12-24)
+
+- [x] **FIX** LiteLLM moves to 1.108.33, which closes published flaws: a client key could read the master key or become admin, and requests went through the flawed `orjson` before their key was checked (B-P-23)
+
 ## 0.9.1~ynh1 (2026-12-22)
 
 - [x] **FIX** an MCP server token holding a space, a line break or an accented letter is refused before it is sent, by `whoopy mcp` and the status page, so LiteLLM no longer writes it to its log (B-M-22)

@@ -3,7 +3,7 @@
 What Whoopy does to limit the damage from a bad LiteLLM release or a leaked
 token.
 
-- **LiteLLM is pinned** (1.108.24) and installed from a hash-checked lock file.
+- **LiteLLM is pinned** (1.108.33) and installed from a hash-checked lock file.
   The pin moves only for a fix.
 - **Code is owned by root**, readable by the app. Secrets sit in root-only
   files, read by systemd before it drops privileges.
