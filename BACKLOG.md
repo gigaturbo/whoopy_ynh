@@ -15,51 +15,6 @@ runtime.
 
 ## Bugs
 
-### B-P-23 · LiteLLM 1.108.24 lets any key take the master key
-
-`open` `high` `filed 2026-12-24`
-
-RISKS R35 on the server. The pin has published flaws, fixed upstream:
-
-- **Any valid key can read the master key and the database address**
-  (GHSA-6g5v-v6mm-qqfv, 9.9) or make itself admin and run code
-  (GHSA-w3rf-r5cc-8jcg, 8.8). `/v1` faces the internet, so one leaked client
-  key is enough. Fixed in 1.108.33, not in 1.108.32.
-- **Without a key**: false spend in the records (GHSA-9wxp-g93x-vmcv, fixed in
-  1.108.33), and `orjson` 3.13.0, read before the key check, with no fixed
-  release. LiteLLM uses `meteorjson` instead from 1.108.30.
-- **Likely not reachable here**: GHSA-p8hg-wgxh-3m7x needs an MCP server signed
-  in by OAuth, GHSA-92r7-2f3m-h55v a team admin.
-
-**Releases compared 2026-12-24:**
-
-| Release | Published | Verdict |
-|---|---|---|
-| 1.108.32 | 12-16 | no: lacks the fixes above |
-| **1.108.33** | 12-18 | **take it**: every fix, 7 days old on 12-25 |
-| 1.108.34 | 12-23 | no: breaks guardrails and some spend logs |
-| 1.108.35 | 12-23 | repairs .34, no security fix listed; too recent |
-| 1.112.9, 1.113.7, 1.114.2 | 12-18, 12-19 | fixed, but past the Prisma port pin (1.111+) |
-| 1.115.0 | 12-22 | same, and too recent |
-
-1.108 is supported until about 2027-02-10. The next LTS line, 1.120, is due
-about 2027-01-26 and needs `whoopy_prisma.py` to cover LiteLLM's own engine
-start first.
-
-**Checked on 1.108.33, unpacked, never run:** the aarch64 wheel matches its
-hash, holds only `litellm/` and its dist-info, no `.pth`, and is attested by
-LiteLLM's release workflow. A trial lock (others cut at 2026-12-17) gives 119
-packages, `filelock` 4.6.1, no `orjson`, nothing in OSV. The MCP route, the
-gateway test and the model listing the hook relies on are unchanged. Two new
-database migrations, one-way.
-
-**Do:**
-
-1. Look at LiteLLM's blog and advisories again, then re-lock on 1.108.33.
-2. Finish the "at each move of the pin" checks of `whoopy-kb`, the routes first.
-3. Back up, upgrade, run tier 3 and the check `wake`: the undo is a restore.
-4. Drop the `filelock` lines from the server's accepted advisories.
-
 ### B-P-24 · the advisory check misses LiteLLM's own advisories
 
 `open` `medium` `filed 2026-12-24`
@@ -94,6 +49,7 @@ the page's state and a Providers server called, which need that install.
 
 ## Closed
 
+- `B-P-23` fixed 2026-12-24 · LiteLLM 1.108.24 to 1.108.33 (0.9.1~ynh2, upgraded 2026-12-24): any key could read the master key or become admin, and `orjson` read requests before the key check. A narrow re-lock over the existing file: `orjson` out, `meteorjson` in, `filelock` 4.6.1, nothing in OSV for the 120 packages. package_check 5 of 5, both database migrations applied, `access`, `mcp-gate`, `portal`, `sandbox`, `tabs`, `secrets-logs`, `tabs-admin` and `wake` passed after the upgrade; an embedding, a streamed chat and the full model list answered. GHSA-w5h5-479w-p5hx stays open until 1.108.34, which breaks guardrails: it needs JWT or SSO, not set up here. T-P-6 not driven again
 - `B-M-22` fixed 2026-12-22 · `whoopy mcp --token-stdin` and the status page's two token fields refuse a token that is not visible ASCII before sending it (0.9.1~ynh1, released as `whoopy-0.9.1`, upgraded 2026-12-22): live, the `Address:`/`Token:` output and `a b` both refused with exit 1, no `PUT` in Whoopy's journal, only the server list's `GET`; in Chromium the add field refuses a space, a tab and `é` and still takes an empty value; `access`, `portal`, `tabs` passed after the upgrade
 - `T-P-3` done `playtest` 2026-12-18 at `b5a76a7` · on 0.9.0~ynh3, nothing to autoremove: backup (140 MB), remove, restore; the master key, the MCP token and settings.json fingerprints identical, the same 7 virtual keys, the 6 MCP servers and 16 models; whoopy and whoopy-wake active, /v1/models 200 through the domain, /mcp/whoopy answering tools/list, the docs tools answering through it
 - `T-P-5` done `playtest` 2026-12-18 at `60332b7` · 0.9.0 through the portal as an admin, at a phone and a desktop width: the Wake press from asleep ("Awake after 9 s."), `/v1/models` 401 without a key and 200 with one, the LiteLLM Admin and API tabs, a broadcast `192.168.1.300` refused with the daemon's raw reason, a good Save kept across a reload with no restart, a typed check address (Speaches' `/v1/models`) followed by the state across a reload, then put back. Signed in to `/ui/`, the Providers list loaded the 7 servers the suggestions are built from; the browser could not show the suggestion list itself. A unicast broadcast address is accepted, by design (any IPv4)
