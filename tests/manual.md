@@ -81,9 +81,12 @@ container.
    push a change to a file it covers. It takes about 20 min.
 2. Read the result, the linter's errors included.
 
-**Pass:** every test but the linter's passes. Record it at the commit the
-run tested. The containers' `10.x` addresses fall in `lan_ranges`, so CI
-cannot test the LAN-only routes: that is `mcp-open`.
+**Pass:** every test but the linter's passes. Record it with
+`python3 tests/tools/checks.py ci package-check`, which reads the run and
+refuses when a covered file changed since the commit it tested.
+
+The containers' `10.x` addresses fall in `lan_ranges`, so CI cannot test
+the LAN-only routes: that is `mcp-open`.
 
 ## backup-restore (T-P-3) · backup, removal and restore
 
